@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="${isEdit} ? 'ShipShare - Edit Container' : 'ShipShare - Add Container'">ShipShare - Container</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="card shadow-sm mx-auto" style="max-width: 640px;">
+        <div class="card-body p-4">
+            <h1 class="h4 mb-3" th:text="${isEdit} ? 'Edit Container' : 'Add Container'">Add Container</h1>
+
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${isEdit}" class="alert alert-info py-2">
+                Current available capacity:
+                <strong th:text="${availableCapacityCbm} + ' CBM'">0.00 CBM</strong>
+                (read-only; adjusted automatically when total capacity changes).
+            </div>
+
+            <form th:action="${isEdit} ? @{/provider/containers/{id}(id=${containerId})} : @{/provider/containers}"
+                  th:object="${containerForm}"
+                  method="post"
+                  novalidate>
+
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="origin" class="form-label">Origin Port / City</label>
+                        <input type="text" id="origin" th:field="*{origin}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('origin')}" th:errors="*{origin}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="destination" class="form-label">Destination Port / City</label>
+                        <input type="text" id="destination" th:field="*{destination}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('destination')}"
+                             th:errors="*{destination}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="departureDate" class="form-label">Departure Date</label>
+                        <input type="date" id="departureDate" th:field="*{departureDate}" class="form-control"
+                               th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('departureDate')}"
+                             th:errors="*{departureDate}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="containerType" class="form-label">Container Type</label>
+                        <select id="containerType" th:field="*{containerType}" class="form-select"
+                                th:errorclass="is-invalid">
+                            <option value="">-- Select type --</option>
+                            <option value="20FT">20FT</option>
+                            <option value="40FT">40FT</option>
+                            <option value="40HC">40HC</option>
+                        </select>
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('containerType')}"
+                             th:errors="*{containerType}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="totalCapacityCbm" class="form-label">Total Capacity (CBM)</label>
+                        <input type="number" id="totalCapacityCbm" th:field="*{totalCapacityCbm}"
+                               step="0.01" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('totalCapacityCbm')}"
+                             th:errors="*{totalCapacityCbm}"></div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label for="pricePerCbm" class="form-label">Price per CBM</label>
+                        <input type="number" id="pricePerCbm" th:field="*{pricePerCbm}"
+                               step="0.01" class="form-control" th:errorclass="is-invalid">
+                        <div class="invalid-feedback" th:if="${#fields.hasErrors('pricePerCbm')}"
+                             th:errors="*{pricePerCbm}"></div>
+                    </div>
+
+                    <div class="col-12" th:if="${isEdit}">
+                        <div class="form-check">
+                            <input type="checkbox" id="active" th:field="*{active}" class="form-check-input">
+                            <label for="active" class="form-check-label">Active (visible for bookings)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary"
+                            th:text="${isEdit} ? 'Save Changes' : 'Add Container'">Save</button>
+                    <a th:href="@{/provider/containers}" class="btn btn-outline-secondary">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+</body>
+</html>

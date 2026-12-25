@@ -1,0 +1,742 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShipShare — Phase 3 &amp; 4 Complete Guide &amp; Animated Workflow</title>
+<style>
+  :root {
+    --bg: #06101d;
+    --bg-soft: #0b192c;
+    --panel: rgba(14, 27, 46, 0.88);
+    --panel-solid: #102036;
+    --border: rgba(148, 163, 184, 0.18);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --sky: #38bdf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --indigo: #818cf8;
+    --violet: #a78bfa;
+    --radius: 14px;
+    --shadow: 0 18px 44px rgba(2, 6, 23, 0.48);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(14, 116, 144, 0.24), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(99, 102, 241, 0.18), transparent 36%),
+      radial-gradient(circle at 50% 88%, rgba(16, 185, 129, 0.12), transparent 44%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.58;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 46px 46px;
+    pointer-events: none;
+    z-index: -1;
+    animation: gridDrift 28s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { background-position: 0 0; }
+    to { background-position: 46px 46px; }
+  }
+
+  /* Sticky Top Nav */
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 16, 29, 0.85);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1180px; margin: 0 auto; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; letter-spacing: -0.2px; }
+  .brand-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--cyan); box-shadow: 0 0 14px var(--cyan);
+    animation: pulseDot 2.1s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.38); opacity: 0.65; }
+  }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600;
+    padding: 6px 12px; border-radius: 999px; transition: all 0.22s ease; border: 1px solid transparent;
+  }
+  .nav-links a:hover {
+    color: #fff; background: rgba(34, 211, 238, 0.14); border-color: rgba(34, 211, 238, 0.42);
+  }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 28px 22px 84px; }
+
+  /* Hero */
+  .hero {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 44px 36px 38px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(12, 74, 110, 0.86) 52%, rgba(6, 78, 59, 0.82) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.34); box-shadow: var(--shadow); margin-bottom: 36px;
+  }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.48; }
+  .hero-bg .route-dash { stroke-dasharray: 8 8; animation: dashFlow 15s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -320; } }
+  .ship-orb {
+    offset-path: path("M -30 220 C 200 100, 440 270, 680 120 S 980 230, 1230 90");
+    animation: orbTravel 12s linear infinite;
+  }
+  @keyframes orbTravel {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+  .hero-content { position: relative; z-index: 2; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.74rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--emerald); background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.38); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+    animation: fadeUp 0.6s ease both;
+  }
+  h1 {
+    font-size: clamp(1.75rem, 3.6vw, 2.75rem); line-height: 1.15; font-weight: 800;
+    margin-bottom: 12px; animation: fadeUp 0.7s ease 0.08s both;
+  }
+  .hero p { color: #cbd5e1; max-width: 780px; font-size: 1rem; animation: fadeUp 0.7s ease 0.16s both; }
+  .stat-row {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    margin-top: 24px; animation: fadeUp 0.7s ease 0.24s both;
+  }
+  .stat {
+    background: rgba(6, 16, 29, 0.56); border: 1px solid rgba(148, 163, 184, 0.2);
+    border-radius: 12px; padding: 13px 15px;
+  }
+  .stat .num { font-size: 1.45rem; font-weight: 800; color: var(--cyan); }
+  .stat .lbl { font-size: 0.78rem; color: var(--muted); }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Sections */
+  section { margin-bottom: 44px; scroll-margin-top: 78px; }
+  .sec-head { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  .sec-num {
+    width: 34px; height: 34px; border-radius: 10px;
+    display: grid; place-items: center; font-weight: 800; font-size: 0.92rem;
+    background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.35);
+    flex-shrink: 0;
+  }
+  .sec-head h2 { font-size: 1.45rem; font-weight: 800; }
+  .sec-sub { color: var(--muted); font-size: 0.92rem; margin-top: 2px; }
+
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 16px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+
+  .card {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 20px; box-shadow: 0 10px 26px rgba(2, 6, 23, 0.3);
+    transition: transform 0.24s ease, border-color 0.24s ease;
+  }
+  .card:hover { transform: translateY(-3px); border-color: var(--border-bright); }
+  .card h3 { font-size: 1.05rem; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .card p, .card li { color: #cbd5e1; font-size: 0.9rem; }
+  .card ul { padding-left: 18px; display: flex; flex-direction: column; gap: 6px; margin-top: 8px; }
+
+  .badge {
+    display: inline-block; font-size: 0.7rem; font-weight: 700; padding: 3px 9px;
+    border-radius: 999px; letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .b-cyan { background: rgba(34, 211, 238, 0.14); color: var(--cyan); border: 1px solid rgba(34, 211, 238, 0.35); }
+  .b-green { background: rgba(52, 211, 153, 0.14); color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.35); }
+  .b-amber { background: rgba(251, 191, 36, 0.14); color: var(--amber); border: 1px solid rgba(251, 191, 36, 0.35); }
+  .b-indigo { background: rgba(129, 140, 248, 0.14); color: var(--indigo); border: 1px solid rgba(129, 140, 248, 0.35); }
+  .b-red { background: rgba(248, 113, 113, 0.14); color: var(--red); border: 1px solid rgba(248, 113, 113, 0.35); }
+
+  code {
+    font-family: "Cascadia Code", "Fira Code", Consolas, monospace;
+    font-size: 0.82rem; background: rgba(2, 6, 23, 0.6); color: var(--sky);
+    padding: 2px 6px; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.14);
+  }
+
+  /* Phase Timeline */
+  .timeline {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;
+    position: relative;
+  }
+  .phase-box {
+    background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius);
+    padding: 18px; position: relative; overflow: hidden; cursor: pointer;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .phase-box::before {
+    content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+    background: var(--phase-color, var(--cyan)); opacity: 0.85;
+  }
+  .phase-box:hover, .phase-box.active {
+    transform: translateY(-4px); border-color: var(--phase-color, var(--cyan));
+    box-shadow: 0 0 24px rgba(34, 211, 238, 0.16);
+  }
+  .phase-box .p-tag { font-size: 0.72rem; font-weight: 800; letter-spacing: 1px; color: var(--phase-color, var(--cyan)); text-transform: uppercase; }
+  .phase-box h3 { font-size: 1.02rem; margin: 6px 0 8px; }
+  .phase-box p { font-size: 0.84rem; color: var(--muted); }
+  .phase-detail {
+    margin-top: 14px; background: rgba(2, 6, 23, 0.55); border: 1px solid var(--border-bright);
+    border-radius: var(--radius); padding: 18px 20px; font-size: 0.9rem;
+    animation: fadeUp 0.3s ease;
+  }
+
+  /* Animated Live Request Simulator */
+  .sim-panel {
+    background: var(--panel); border: 1px solid var(--border-bright); border-radius: 18px;
+    padding: 22px; box-shadow: var(--shadow);
+  }
+  .sim-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .sim-btn {
+    border: 1px solid var(--border); background: rgba(15, 23, 42, 0.9); color: var(--text);
+    padding: 8px 14px; border-radius: 10px; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .sim-btn:hover { border-color: var(--cyan); color: #fff; }
+  .sim-btn.active {
+    background: linear-gradient(135deg, rgba(14, 116, 144, 0.9), rgba(16, 185, 129, 0.75));
+    border-color: var(--cyan); color: #fff;
+  }
+
+  .pipeline {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px;
+    position: relative; margin: 20px 0 18px;
+  }
+  @media (max-width: 860px) {
+    .pipeline { grid-template-columns: repeat(2, 1fr); }
+  }
+  .pipe-node {
+    background: rgba(6, 16, 29, 0.85); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 10px; text-align: center; position: relative;
+    transition: all 0.32s ease;
+  }
+  .pipe-node .n-icon { font-size: 1.35rem; margin-bottom: 4px; }
+  .pipe-node .n-title { font-size: 0.8rem; font-weight: 800; color: #fff; }
+  .pipe-node .n-sub { font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+  .pipe-node.lit {
+    border-color: var(--cyan); background: rgba(14, 116, 144, 0.26);
+    box-shadow: 0 0 22px rgba(34, 211, 238, 0.32); transform: translateY(-4px) scale(1.03);
+  }
+  .pipe-node.blocked {
+    border-color: var(--red); background: rgba(153, 27, 27, 0.28);
+    box-shadow: 0 0 22px rgba(248, 113, 113, 0.34); transform: translateY(-4px) scale(1.03);
+  }
+  .pipe-node.ok {
+    border-color: var(--emerald); background: rgba(6, 95, 70, 0.28);
+  }
+
+  .packet-track {
+    height: 8px; border-radius: 999px; background: rgba(148, 163, 184, 0.14);
+    position: relative; overflow: hidden; margin-bottom: 14px;
+  }
+  .packet-bar {
+    height: 100%; width: 0%; border-radius: 999px;
+    background: linear-gradient(90deg, var(--cyan), var(--emerald));
+    transition: width 0.45s ease, background 0.3s ease;
+  }
+
+  .sim-log {
+    background: rgba(2, 6, 23, 0.78); border: 1px solid var(--border);
+    border-radius: 12px; padding: 14px 16px; min-height: 92px;
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 0.82rem; color: #e2e8f0;
+  }
+  .sim-log .log-line { margin-bottom: 4px; animation: fadeUp 0.25s ease; }
+  .sim-log .tag { color: var(--cyan); font-weight: 700; }
+  .sim-log .err { color: var(--red); font-weight: 700; }
+  .sim-log .ok { color: var(--emerald); font-weight: 700; }
+
+  /* Interactive Capacity Formula Demo */
+  .calc-box {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; align-items: center;
+  }
+  .slider-group label { display: flex; justify-content: space-between; font-size: 0.84rem; color: #cbd5e1; margin-bottom: 6px; }
+  input[type="range"] { width: 100%; accent-color: var(--cyan); cursor: pointer; }
+  .progress-wrap {
+    background: rgba(2, 6, 23, 0.7); border-radius: 999px; height: 20px; overflow: hidden;
+    border: 1px solid var(--border); margin: 10px 0;
+  }
+  .progress-fill {
+    height: 100%; width: 40%;
+    background: linear-gradient(90deg, var(--sky), var(--emerald));
+    transition: width 0.35s ease, background 0.35s ease;
+    display: flex; align-items: center; justify-content: flex-end; padding-right: 8px;
+    font-size: 0.72rem; font-weight: 800; color: #06101d;
+  }
+  .calc-status { font-size: 0.86rem; font-weight: 600; }
+
+  /* File Table */
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  th, td { padding: 10px 12px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; letter-spacing: 0.6px; }
+  tr:hover td { background: rgba(56, 189, 248, 0.05); }
+  .table-wrap { overflow-x: auto; }
+
+  /* Scroll Reveal */
+  .reveal { opacity: 0; transform: translateY(18px); transition: opacity 0.55s ease, transform 0.55s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+
+  footer {
+    text-align: center; color: var(--muted); font-size: 0.82rem;
+    padding-top: 24px; border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand">
+      <span class="brand-dot"></span>
+      ShipShare Architecture Guide
+    </div>
+    <div class="nav-links">
+      <a href="#phase34">Phase 3 &amp; 4 Done</a>
+      <a href="#evolution">Phase 1 &rarr; 4 Flow</a>
+      <a href="#live-sim">Live Animation</a>
+      <a href="#capacity-demo">Capacity Formula</a>
+      <a href="#current-app">Current App Map</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero">
+    <svg class="hero-bg" viewBox="0 0 1200 320" preserveAspectRatio="none" aria-hidden="true">
+      <path class="route-dash" d="M -30 220 C 200 100, 440 270, 680 120 S 980 230, 1230 90"
+            fill="none" stroke="rgba(34,211,238,0.65)" stroke-width="2.5" />
+      <path class="route-dash" d="M -20 265 C 260 190, 520 295, 810 175 S 1060 250, 1230 145"
+            fill="none" stroke="rgba(52,211,153,0.4)" stroke-width="1.8" />
+      <circle cx="240" cy="175" r="5" fill="#22d3ee" />
+      <circle cx="680" cy="120" r="6" fill="#34d399" />
+      <circle cx="960" cy="175" r="5" fill="#818cf8" />
+      <g class="ship-orb">
+        <circle r="10" fill="rgba(34,211,238,0.28)" />
+        <circle r="4.5" fill="#ffffff" />
+      </g>
+    </svg>
+    <div class="hero-content">
+      <div class="kicker">ShipShare &bull; FreightPocket Project &bull; Phases 1 to 4 Complete</div>
+      <h1>From Data Model to Live Container Marketplace</h1>
+      <p>
+        An animated, interactive breakdown of everything built in <strong>Phase 3 (Provider Container CRUD)</strong>
+        and <strong>Phase 4 (Exporter Search &amp; Details)</strong>, how the workflow evolved from Phase 1 to Phase 4,
+        and how the application works end-to-end right now.
+      </p>
+      <div class="stat-row">
+        <div class="stat"><div class="num">4</div><div class="lbl">Phases Completed</div></div>
+        <div class="stat"><div class="num">2 Roles</div><div class="lbl">PROVIDER &amp; EXPORTER</div></div>
+        <div class="stat"><div class="num">10+</div><div class="lbl">Live Endpoints</div></div>
+        <div class="stat"><div class="num">8</div><div class="lbl">Test Classes</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 1. PHASE 3 & PHASE 4 -->
+  <section id="phase34" class="reveal">
+    <div class="sec-head">
+      <div class="sec-num">1</div>
+      <div>
+        <h2>What Was Done in Phase 3 &amp; Phase 4</h2>
+        <div class="sec-sub">Clean layered code following Controller &rarr; Service &rarr; Repository &rarr; Entity with strict DTO separation.</div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3><span class="badge b-cyan">Phase 3</span> Provider Module &mdash; Container CRUD</h3>
+        <ul>
+          <li><strong>DTOs:</strong> <code>ContainerFormDto</code> (validation for origin, destination, future/present date, type <code>20FT|40FT|40HC</code>, CBM, price, active) &amp; <code>ContainerViewDto</code>.</li>
+          <li><strong>Exceptions:</strong> <code>ResourceNotFoundException</code> (<code>404</code>) &amp; <code>BusinessRuleException</code>.</li>
+          <li><strong>Repositories:</strong> <code>findByIdAndProvider</code>, <code>findByProviderOrderByDepartureDateAsc</code>, and <code>existsByContainer</code> on <code>BookingRepository</code>.</li>
+          <li><strong>Service:</strong> <code>ContainerService</code> enforces ownership in one place using <code>providerId</code>, sets initial <code>availableCapacity = totalCapacity</code>, preserves already-booked CBM on edit, and blocks delete if bookings exist.</li>
+          <li><strong>Controller:</strong> <code>ProviderContainerController</code> (<code>/provider/containers</code>) with PRG (Post-Redirect-Get), flash messages, and CSRF-safe <code>POST</code> delete.</li>
+          <li><strong>Views &amp; Dashboard:</strong> <code>list.html</code>, reused create/edit <code>form.html</code>, plus updated Provider Dashboard links.</li>
+          <li><strong>Tests:</strong> <code>ContainerServiceTest</code> (5 Mockito unit tests) &amp; <code>ProviderContainerSecurityTest</code>.</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <h3><span class="badge b-green">Phase 4</span> Exporter Module &mdash; Search &amp; Details</h3>
+        <ul>
+          <li><strong>DTOs:</strong> <code>ContainerSearchDto</code> (GET query params + CBM validation), <code>ContainerSearchResultDto</code>, and <code>ContainerDetailsDto</code> (never exposes email/password).</li>
+          <li><strong>Specifications:</strong> <code>ContainerSpecifications</code> with null-safe predicates (<code>isActive</code>, <code>departsOnOrAfter</code>, <code>hasAvailableCapacity</code>, case-insensitive LIKE origin/destination, <code>hasAtLeastCbm</code>).</li>
+          <li><strong>N+1 Fix:</strong> <code>ContainerRepository</code> extends <code>JpaSpecificationExecutor</code> and overrides <code>findAll(spec, pageable)</code> with <code>@EntityGraph(attributePaths = "provider")</code>.</li>
+          <li><strong>Service:</strong> <code>ContainerSearchService</code> with fixed page size <code>5</code>, sort whitelist (<code>departureDate</code>, <code>pricePerCbm</code>, <code>availableCapacityCbm</code>), negative page clamping, and 404 on inactive/past/missing containers.</li>
+          <li><strong>Controller &amp; Views:</strong> <code>ExporterContainerController</code>, bookmarkable <code>GET</code> <code>search.html</code> with windowed pagination preserving filters, and <code>details.html</code> with filled progress bar &amp; disabled <em>Book Space</em> button (Phase 5).</li>
+          <li><strong>Sample Data &amp; Tests:</strong> <code>docs/sample-data.sql</code> (PostgreSQL), <code>ContainerSearchServiceTest</code>, <code>ContainerSpecificationsTest</code>, <code>ExporterContainerSecurityTest</code>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. EVOLUTION PHASE 1 -> 4 -->
+  <section id="evolution" class="reveal">
+    <div class="sec-head">
+      <div class="sec-num">2</div>
+      <div>
+        <h2>Workflow Evolution: Phase 1 &rarr; Phase 4</h2>
+        <div class="sec-sub">Click any phase below to see what layer was added and how it connects to the rest of ShipShare.</div>
+      </div>
+    </div>
+
+    <div class="timeline" id="phaseTimeline">
+      <div class="phase-box active" style="--phase-color:#38bdf8" data-phase="1">
+        <div class="p-tag">Phase 1</div>
+        <h3>Data Model &amp; DB</h3>
+        <p>Entities, Enums, Repositories, Optimistic Locking</p>
+      </div>
+      <div class="phase-box" style="--phase-color:#34d399" data-phase="2">
+        <div class="p-tag">Phase 2</div>
+        <h3>Auth &amp; Security</h3>
+        <p>BCrypt, Form Login, CSRF, Role-based Access</p>
+      </div>
+      <div class="phase-box" style="--phase-color:#22d3ee" data-phase="3">
+        <div class="p-tag">Phase 3</div>
+        <h3>Provider CRUD</h3>
+        <p>Ownership Checks, Capacity Math, PRG Forms</p>
+      </div>
+      <div class="phase-box" style="--phase-color:#a78bfa" data-phase="4">
+        <div class="p-tag">Phase 4</div>
+        <h3>Exporter Search</h3>
+        <p>JPA Specifications, @EntityGraph, Pagination</p>
+      </div>
+    </div>
+
+    <div class="phase-detail" id="phaseDetail"></div>
+  </section>
+
+  <!-- 3. ANIMATED CURRENT APPLICATION REQUEST SIMULATOR -->
+  <section id="live-sim" class="reveal">
+    <div class="sec-head">
+      <div class="sec-num">3</div>
+      <div>
+        <h2>Live Animated Request Flow</h2>
+        <div class="sec-sub">Pick a real ShipShare action to watch the request travel through every layer in real time.</div>
+      </div>
+    </div>
+
+    <div class="sim-panel">
+      <div class="sim-controls">
+        <button class="sim-btn active" data-flow="search">Exporter Search (GET)</button>
+        <button class="sim-btn" data-flow="create">Provider Create Container (POST)</button>
+        <button class="sim-btn" data-flow="edit">Provider Edit Capacity (POST)</button>
+        <button class="sim-btn" data-flow="idor">Attack: Other Provider Edit (404 IDOR)</button>
+        <button class="sim-btn" data-flow="rbac">Attack: Exporter Hits /provider (403)</button>
+      </div>
+
+      <div class="packet-track"><div class="packet-bar" id="packetBar"></div></div>
+
+      <div class="pipeline" id="pipeline">
+        <div class="pipe-node" data-step="0">
+          <div class="n-icon">&#127760;</div>
+          <div class="n-title">Browser</div>
+          <div class="n-sub">HTML / Form / URL</div>
+        </div>
+        <div class="pipe-node" data-step="1">
+          <div class="n-icon">&#128737;</div>
+          <div class="n-title">Security Filter</div>
+          <div class="n-sub">Session + Role + CSRF</div>
+        </div>
+        <div class="pipe-node" data-step="2">
+          <div class="n-icon">&#127918;</div>
+          <div class="n-title">Controller</div>
+          <div class="n-sub">Bind + @Valid</div>
+        </div>
+        <div class="pipe-node" data-step="3">
+          <div class="n-icon">&#9881;</div>
+          <div class="n-title">Service</div>
+          <div class="n-sub">Rules + DTO Map</div>
+        </div>
+        <div class="pipe-node" data-step="4">
+          <div class="n-icon">&#128451;</div>
+          <div class="n-title">Repository / DB</div>
+          <div class="n-sub">JPA &rarr; PostgreSQL</div>
+        </div>
+        <div class="pipe-node" data-step="5">
+          <div class="n-icon">&#127912;</div>
+          <div class="n-title">Thymeleaf View</div>
+          <div class="n-sub">DTO &rarr; HTML</div>
+        </div>
+      </div>
+
+      <div class="sim-log" id="simLog"></div>
+    </div>
+  </section>
+
+  <!-- 4. INTERACTIVE CAPACITY FORMULA DEMO -->
+  <section id="capacity-demo" class="reveal">
+    <div class="sec-head">
+      <div class="sec-num">4</div>
+      <div>
+        <h2>Interactive Capacity Protection Demo (Phase 3 Rule)</h2>
+        <div class="sec-sub">Drag the sliders to see how <code>ContainerService.updateContainer()</code> prevents overselling.</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="calc-box">
+        <div>
+          <div class="slider-group">
+            <label><span>Already Booked CBM (locked by bookings)</span><strong id="bookedVal">30 CBM</strong></label>
+            <input type="range" id="bookedSlider" min="0" max="60" value="30" />
+          </div>
+          <div class="slider-group" style="margin-top:14px;">
+            <label><span>New Total Capacity CBM (provider edit)</span><strong id="totalVal">50 CBM</strong></label>
+            <input type="range" id="totalSlider" min="10" max="80" value="50" />
+          </div>
+        </div>
+
+        <div>
+          <div style="display:flex; justify-content:space-between; font-size:0.84rem;">
+            <span>Formula: <code>newAvailable = newTotal - booked</code></span>
+            <strong id="availOut" style="color:var(--emerald)">20 CBM free</strong>
+          </div>
+          <div class="progress-wrap">
+            <div class="progress-fill" id="capBar">60% booked</div>
+          </div>
+          <div class="calc-status" id="capStatus" style="color:var(--emerald)">
+            &#10004; Valid edit &mdash; container updated safely.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. CURRENT APPLICATION OVERVIEW -->
+  <section id="current-app" class="reveal">
+    <div class="sec-head">
+      <div class="sec-num">5</div>
+      <div>
+        <h2>How the Application Works Right Now</h2>
+        <div class="sec-sub">Every active route, security guard, and upcoming Phase 5 handoff.</div>
+      </div>
+    </div>
+
+    <div class="card table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>URL</th>
+            <th>Method</th>
+            <th>Access</th>
+            <th>What Happens</th>
+            <th>Phase</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td><code>/</code></td><td>GET</td><td><span class="badge b-indigo">Public</span></td><td>Landing page with role-aware dashboard link &amp; logout button</td><td>P2</td></tr>
+          <tr><td><code>/register</code></td><td>GET / POST</td><td><span class="badge b-indigo">Public</span></td><td>Self-register as <code>EXPORTER</code> or <code>PROVIDER</code> (BCrypt hashed)</td><td>P2</td></tr>
+          <tr><td><code>/login</code></td><td>GET / POST</td><td><span class="badge b-indigo">Public</span></td><td>Email login &rarr; redirects to role dashboard</td><td>P2</td></tr>
+          <tr><td><code>/logout</code></td><td>POST</td><td><span class="badge b-amber">CSRF Auth</span></td><td>Invalidates session &amp; clears <code>JSESSIONID</code></td><td>P2</td></tr>
+          <tr><td><code>/provider/dashboard</code></td><td>GET</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Links to My Containers &amp; Add Container</td><td>P2/P3</td></tr>
+          <tr><td><code>/provider/containers</code></td><td>GET</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Lists only logged-in provider's containers sorted by departure date</td><td>P3</td></tr>
+          <tr><td><code>/provider/containers/new</code></td><td>GET</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Empty container creation form</td><td>P3</td></tr>
+          <tr><td><code>/provider/containers</code></td><td>POST</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Validates &amp; creates container; sets <code>available = total</code></td><td>P3</td></tr>
+          <tr><td><code>/provider/containers/{id}/edit</code></td><td>GET</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Loads owned container (or 404 if missing / other owner)</td><td>P3</td></tr>
+          <tr><td><code>/provider/containers/{id}</code></td><td>POST</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Updates container &amp; recalculates available CBM</td><td>P3</td></tr>
+          <tr><td><code>/provider/containers/{id}/delete</code></td><td>POST</td><td><span class="badge b-cyan">PROVIDER</span></td><td>Deletes only if no bookings exist; else blocks with error</td><td>P3</td></tr>
+          <tr><td><code>/exporter/dashboard</code></td><td>GET</td><td><span class="badge b-green">EXPORTER</span></td><td>Links to Search Containers</td><td>P2/P4</td></tr>
+          <tr><td><code>/exporter/containers</code></td><td>GET</td><td><span class="badge b-green">EXPORTER</span></td><td>Dynamic search (Specifications), sort whitelist, 5/page pagination, <code>@EntityGraph</code></td><td>P4</td></tr>
+          <tr><td><code>/exporter/containers/{id}</code></td><td>GET</td><td><span class="badge b-green">EXPORTER</span></td><td>Shows capacity progress bar &amp; disabled <em>Book Space</em> button (Phase 5)</td><td>P4</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    ShipShare (FreightPocket) &bull; Java 17 &bull; Spring Boot 3.4.5 &bull; PostgreSQL &bull; Thymeleaf &bull; Spring Security 6<br />
+    Ready for <strong>Phase 5</strong>: Booking creation, transactional CBM deduction, and provider confirm / reject / exporter cancel.
+  </footer>
+</div>
+
+<script>
+  // Scroll reveal animation
+  const observer = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add("visible");
+    });
+  }, { threshold: 0.12 });
+  document.querySelectorAll(".reveal").forEach(el => observer.observe(el));
+
+  // Phase 1 -> 4 interactive timeline
+  const phaseNotes = {
+    1: "<strong>Phase 1 (Data Model):</strong> Created <code>User</code>, <code>Container</code>, and <code>Booking</code> entities with unidirectional <code>@ManyToOne(LAZY)</code>, <code>@Version</code> optimistic locking on Container &amp; Booking, <code>BigDecimal</code> precision for CBM/price, and <code>Role</code> / <code>BookingStatus</code> enums backed by PostgreSQL.",
+    2: "<strong>Phase 2 (Auth &amp; Security):</strong> Added <code>SecurityConfig</code>, <code>CustomUserDetails</code>, <code>CustomUserDetailsService</code>, <code>AuthService</code> (BCrypt + email normalization + role guard), and <code>AuthController</code>. Protected <code>/provider/**</code> for <code>ROLE_PROVIDER</code> and <code>/exporter/**</code> for <code>ROLE_EXPORTER</code> with CSRF-safe <code>POST /logout</code>.",
+    3: "<strong>Phase 3 (Provider Container CRUD):</strong> Added <code>ContainerFormDto</code>, <code>ContainerViewDto</code>, <code>ResourceNotFoundException</code>, <code>BusinessRuleException</code>, ownership-checked <code>ContainerService</code>, <code>ProviderContainerController</code>, and PRG Thymeleaf list/form views. Prevents reducing total capacity below booked CBM and blocks deleting containers with bookings.",
+    4: "<strong>Phase 4 (Exporter Search &amp; Details):</strong> Added <code>ContainerSpecifications</code> for composable optional filters, <code>@EntityGraph(attributePaths = \"provider\")</code> to kill N+1 queries, sort field whitelist, 5-per-page pagination preserving all query params, <code>ExporterContainerController</code>, details page with progress bar, and <code>docs/sample-data.sql</code>."
+  };
+  const detailBox = document.getElementById("phaseDetail");
+  detailBox.innerHTML = phaseNotes[1];
+  document.querySelectorAll(".phase-box").forEach(box => {
+    box.addEventListener("click", () => {
+      document.querySelectorAll(".phase-box").forEach(b => b.classList.remove("active"));
+      box.classList.add("active");
+      detailBox.innerHTML = phaseNotes[box.dataset.phase];
+    });
+  });
+
+  // Animated Request Flow Simulator
+  const flows = {
+    search: {
+      stopAt: 5, blocked: false,
+      steps: [
+        ["Browser", "GET /exporter/containers?origin=mum&sortBy=pricePerCbm&page=0"],
+        ["Security", "Session valid & user has ROLE_EXPORTER -> allowed"],
+        ["Controller", "Binds ContainerSearchDto, validates requiredCbm >= 0.01"],
+        ["Service", "Sort whitelist OK (pricePerCbm); builds Specification + PageRequest(0, 5)"],
+        ["Repository", "1 SELECT with LEFT JOIN users (@EntityGraph) + 1 COUNT(*) query"],
+        ["Thymeleaf", "Maps entities -> ContainerSearchResultDto; renders search.html + pagination"]
+      ]
+    },
+    create: {
+      stopAt: 5, blocked: false,
+      steps: [
+        ["Browser", "POST /provider/containers (form + CSRF token)"],
+        ["Security", "CSRF token valid & user has ROLE_PROVIDER -> allowed"],
+        ["Controller", "@Valid ContainerFormDto passes; extracts providerId from CustomUserDetails"],
+        ["Service", "Loads provider User; sets availableCapacityCbm = totalCapacityCbm, active = true"],
+        ["Repository", "INSERT INTO containers (..., version=0) in PostgreSQL"],
+        ["Thymeleaf", "302 Redirect -> GET /provider/containers with flash 'Container added.'"]
+      ]
+    },
+    edit: {
+      stopAt: 5, blocked: false,
+      steps: [
+        ["Browser", "POST /provider/containers/5 (newTotal=65, CSRF token)"],
+        ["Security", "CSRF token valid & user has ROLE_PROVIDER -> allowed"],
+        ["Controller", "@Valid ContainerFormDto passes; calls ContainerService.updateContainer()"],
+        ["Service", "findByIdAndProvider OK -> booked=30, newTotal=65 >= 30 -> newAvailable=35"],
+        ["Repository", "UPDATE containers SET total=65, available=35, version=version+1"],
+        ["Thymeleaf", "302 Redirect -> list page with flash 'Container updated.'"]
+      ]
+    },
+    idor: {
+      stopAt: 4, blocked: true,
+      steps: [
+        ["Browser", "Provider #2 tampers URL -> GET /provider/containers/5/edit (owned by Provider #1)"],
+        ["Security", "User IS a valid ROLE_PROVIDER -> reaches controller"],
+        ["Controller", "Passes currentUser.getId() = 2 and containerId = 5 to service"],
+        ["Service", "Calls findByIdAndProvider(5, provider#2) — never trusts ID alone"],
+        ["Repository", "SELECT ... WHERE id=5 AND provider_id=2 -> returns Optional.empty() -> 404 ResourceNotFoundException"]
+      ]
+    },
+    rbac: {
+      stopAt: 1, blocked: true,
+      steps: [
+        ["Browser", "Logged-in EXPORTER requests GET /provider/containers"],
+        ["Security", "SecurityFilterChain requires ROLE_PROVIDER -> DENIED (403) forwarded to /access-denied"]
+      ]
+    }
+  };
+
+  let simTimer = null;
+  function runFlow(name) {
+    if (simTimer) clearInterval(simTimer);
+    const flow = flows[name];
+    const nodes = Array.from(document.querySelectorAll(".pipe-node"));
+    const bar = document.getElementById("packetBar");
+    const log = document.getElementById("simLog");
+
+    nodes.forEach(n => n.classList.remove("lit", "blocked", "ok"));
+    bar.style.width = "0%";
+    bar.style.background = "linear-gradient(90deg, var(--cyan), var(--emerald))";
+    log.innerHTML = "";
+
+    let i = 0;
+    const tick = () => {
+      if (i > flow.stopAt) {
+        clearInterval(simTimer);
+        return;
+      }
+      if (i > 0) nodes[i - 1].classList.remove("lit"), nodes[i - 1].classList.add("ok");
+      const isFail = flow.blocked && i === flow.stopAt;
+      nodes[i].classList.add(isFail ? "blocked" : "lit");
+
+      const pct = ((i + 1) / 6) * 100;
+      bar.style.width = pct + "%";
+      if (isFail) bar.style.background = "linear-gradient(90deg, var(--amber), var(--red))";
+
+      const [label, msg] = flow.steps[i];
+      const cls = isFail ? "err" : (i === flow.stopAt ? "ok" : "tag");
+      log.innerHTML += `<div class="log-line"><span class="${cls}">[${i + 1}. ${label}]</span> ${msg}</div>`;
+      i++;
+    };
+    tick();
+    simTimer = setInterval(tick, 680);
+  }
+
+  document.querySelectorAll(".sim-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      document.querySelectorAll(".sim-btn").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      runFlow(btn.dataset.flow);
+    });
+  });
+  runFlow("search");
+
+  // Interactive Capacity Formula Demo
+  const bookedSlider = document.getElementById("bookedSlider");
+  const totalSlider = document.getElementById("totalSlider");
+  const bookedVal = document.getElementById("bookedVal");
+  const totalVal = document.getElementById("totalVal");
+  const availOut = document.getElementById("availOut");
+  const capBar = document.getElementById("capBar");
+  const capStatus = document.getElementById("capStatus");
+
+  function updateCalc() {
+    const booked = Number(bookedSlider.value);
+    const total = Number(totalSlider.value);
+    const avail = total - booked;
+
+    bookedVal.textContent = `${booked} CBM`;
+    totalVal.textContent = `${total} CBM`;
+
+    if (avail < 0) {
+      availOut.textContent = `${avail} CBM (INVALID)`;
+      availOut.style.color = "var(--red)";
+      capBar.style.width = "100%";
+      capBar.style.background = "linear-gradient(90deg, var(--amber), var(--red))";
+      capBar.textContent = "OVERBOOKED!";
+      capStatus.style.color = "var(--red)";
+      capStatus.textContent = `✖ Blocked: BusinessRuleException — Total capacity (${total}) cannot be less than already booked (${booked} CBM).`;
+    } else {
+      const pct = total === 0 ? 0 : Math.round((booked / total) * 100);
+      availOut.textContent = `${avail} CBM free`;
+      availOut.style.color = "var(--emerald)";
+      capBar.style.width = Math.max(pct, 8) + "%";
+      capBar.style.background = "linear-gradient(90deg, var(--sky), var(--emerald))";
+      capBar.textContent = `${pct}% booked`;
+      capStatus.style.color = "var(--emerald)";
+      capStatus.textContent = `✔ Valid edit — availableCapacityCbm becomes ${total} - ${booked} = ${avail} CBM.`;
+    }
+  }
+  bookedSlider.addEventListener("input", updateCalc);
+  totalSlider.addEventListener("input", updateCalc);
+  updateCalc();
+</script>
+</body>
+</html>

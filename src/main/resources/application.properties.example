@@ -1,0 +1,11 @@
+spring.application.name=shipshare
+
+# PostgreSQL connection (copy this file to application.properties and fill in your local credentials)
+spring.datasource.url=jdbc:postgresql://localhost:5432/shipshare
+spring.datasource.username=postgres
+spring.datasource.password=YOUR_DB_PASSWORD
+
+# Schema generation and SQL logging (no dialect property needed; Hibernate 6 auto-detects PostgreSQL)
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.show-sql=true
+spring.jpa.properties.hibernate.format_sql=true

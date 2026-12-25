@@ -1,0 +1,741 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShipShare — Phase 2 Interview Guide &amp; Security Workflow</title>
+<style>
+  :root {
+    --bg: #06101d;
+    --panel: rgba(14, 27, 46, 0.88);
+    --panel-solid: #102036;
+    --border: rgba(148, 163, 184, 0.18);
+    --border-bright: rgba(52, 211, 153, 0.48);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --emerald: #34d399;
+    --cyan: #22d3ee;
+    --sky: #38bdf8;
+    --indigo: #818cf8;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --radius: 14px;
+    --shadow: 0 18px 44px rgba(2, 6, 23, 0.48);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 14% 10%, rgba(16, 185, 129, 0.20), transparent 36%),
+      radial-gradient(circle at 86% 10%, rgba(99, 102, 241, 0.20), transparent 36%),
+      radial-gradient(circle at 50% 85%, rgba(34, 211, 238, 0.10), transparent 44%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 46px 46px;
+    pointer-events: none;
+    z-index: -1;
+    animation: gridDrift 28s linear infinite;
+  }
+  @keyframes gridDrift { from { background-position: 0 0; } to { background-position: 46px 46px; } }
+
+  .topnav {
+    position: sticky; top: 0; z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(6, 16, 29, 0.84);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1160px; margin: 0 auto; padding: 12px 22px;
+    display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 1rem; }
+  .brand-dot {
+    width: 11px; height: 11px; border-radius: 50%;
+    background: var(--emerald); box-shadow: 0 0 14px var(--emerald);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot { 0%,100%{transform:scale(1);opacity:1;} 50%{transform:scale(1.35);opacity:.65;} }
+  .nav-links { display: flex; gap: 6px; flex-wrap: wrap; }
+  .nav-links a {
+    color: var(--muted); text-decoration: none; font-size: 0.82rem; font-weight: 600;
+    padding: 6px 11px; border-radius: 999px; transition: all 0.24s ease; border: 1px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: #fff; background: rgba(52, 211, 153, 0.14); border-color: rgba(52, 211, 153, 0.42);
+  }
+
+  .container { max-width: 1160px; margin: 0 auto; padding: 28px 22px 80px; }
+
+  .hero {
+    position: relative; overflow: hidden; border-radius: 22px; padding: 40px 36px 34px;
+    background: linear-gradient(135deg, rgba(15, 23, 42, 0.96) 0%, rgba(30, 41, 82, 0.92) 52%, rgba(6, 95, 70, 0.84) 100%);
+    border: 1px solid rgba(52, 211, 153, 0.30); box-shadow: var(--shadow); margin-bottom: 34px;
+  }
+  .hero-bg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; opacity: 0.42; }
+  .hero-bg .dash { stroke-dasharray: 8 8; animation: dashFlow 16s linear infinite; }
+  @keyframes dashFlow { to { stroke-dashoffset: -320; } }
+  .shield-orb {
+    offset-path: path("M -20 215 C 220 110, 480 265, 720 115 S 1020 225, 1220 95");
+    animation: orbMove 13s linear infinite;
+  }
+  @keyframes orbMove { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  .hero-content { position: relative; z-index: 2; }
+  .kicker {
+    display: inline-flex; align-items: center; gap: 8px;
+    font-size: 0.74rem; font-weight: 800; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--emerald); background: rgba(52, 211, 153, 0.12);
+    border: 1px solid rgba(52, 211, 153, 0.36); padding: 5px 12px; border-radius: 999px; margin-bottom: 14px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.85rem); font-weight: 900; line-height: 1.12;
+    letter-spacing: -0.6px; margin-bottom: 12px; animation: fadeUp 0.7s ease 0.08s both;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, #6ee7b7, #22d3ee, #a5b4fc);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+  }
+  .hero p.lead { max-width: 780px; color: #dbeafe; font-size: 1rem; margin-bottom: 18px; animation: fadeUp 0.75s ease 0.16s both; }
+  .tech-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 24px; animation: fadeUp 0.8s ease 0.24s both; }
+  .pill {
+    font-size: 0.76rem; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+    background: rgba(6, 16, 29, 0.48); border: 1px solid rgba(255,255,255,0.2); color: #f1f5f9;
+  }
+  .stats-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px;
+    animation: fadeUp 0.85s ease 0.3s both;
+  }
+  .stat {
+    background: rgba(6, 16, 29, 0.48); border: 1px solid rgba(148,163,184,0.22);
+    border-radius: 12px; padding: 13px 15px; transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .stat:hover { transform: translateY(-3px); border-color: var(--emerald); }
+  .stat-num { font-size: 1.65rem; font-weight: 900; color: var(--emerald); line-height: 1.1; }
+  .stat-label { font-size: 0.78rem; color: #cbd5e1; margin-top: 2px; }
+
+  section { margin-top: 42px; scroll-margin-top: 76px; }
+  .sec-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+  .sec-eyebrow { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 1.3px; color: var(--emerald); font-weight: 800; margin-bottom: 3px; }
+  .sec-title { font-size: 1.48rem; font-weight: 800; letter-spacing: -0.3px; }
+  .sec-sub { color: var(--muted); font-size: 0.9rem; max-width: 720px; }
+
+  .reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.65s cubic-bezier(0.2,0.7,0.2,1), transform 0.65s cubic-bezier(0.2,0.7,0.2,1); }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(18px);} to{opacity:1;transform:translateY(0);} }
+
+  .panel { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; box-shadow: 0 12px 28px rgba(2,6,23,0.3); }
+  .pitch {
+    border-left: 4px solid var(--emerald);
+    background: linear-gradient(90deg, rgba(52, 211, 153, 0.10), rgba(14, 27, 46, 0.88));
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  }
+  .pitch blockquote { font-size: 0.94rem; color: #f1f5f9; max-width: 880px; line-height: 1.62; }
+
+  .btn {
+    cursor: pointer; border: 1px solid rgba(52,211,153,0.45); background: rgba(6,95,70,0.32);
+    color: #f8fafc; font-size: 0.8rem; font-weight: 700; padding: 8px 14px; border-radius: 9px;
+    transition: all 0.22s ease; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn:hover { background: rgba(52,211,153,0.25); border-color: var(--emerald); transform: translateY(-1px); }
+  .btn.primary { background: linear-gradient(135deg, #059669, #0891b2); border-color: transparent; }
+  .btn.primary:hover { box-shadow: 0 0 18px rgba(52,211,153,0.42); }
+
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tab {
+    cursor: pointer; font-size: 0.78rem; font-weight: 700; padding: 6px 12px; border-radius: 999px;
+    border: 1px solid var(--border); background: rgba(14,27,46,0.75); color: var(--muted); transition: all 0.22s ease;
+  }
+  .tab:hover { color: #fff; border-color: var(--border-bright); }
+  .tab.active { color: #06101d; background: var(--emerald); border-color: var(--emerald); }
+
+  .cards-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; margin-top: 14px; }
+  .item-card {
+    background: var(--panel-solid); border: 1px solid var(--border); border-radius: 13px; padding: 15px;
+    transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+  .item-card:hover { transform: translateY(-4px); border-color: var(--border-bright); box-shadow: 0 14px 28px rgba(2,6,23,0.42); }
+  .item-card.hidden { display: none; }
+  .badge { display: inline-block; font-size: 0.66rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; padding: 2.5px 8px; border-radius: 999px; margin-bottom: 7px; }
+  .b-sec { background: rgba(52,211,153,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.38); }
+  .b-svc { background: rgba(56,189,248,0.16); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); }
+  .b-ctrl { background: rgba(129,140,248,0.18); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.38); }
+  .b-view { background: rgba(251,191,36,0.15); color: #fde68a; border: 1px solid rgba(251,191,36,0.38); }
+  .b-test { background: rgba(34,211,238,0.16); color: #67e8f9; border: 1px solid rgba(34,211,238,0.35); }
+  .item-card h3 { font-size: 0.94rem; margin-bottom: 3px; color: #f8fafc; }
+  .item-path { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.7rem; color: var(--emerald); margin-bottom: 6px; word-break: break-all; }
+  .item-card p { font-size: 0.81rem; color: #cbd5e1; }
+
+  .scope-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 16px; }
+  .scope-list { list-style: none; margin-top: 8px; }
+  .scope-list li { font-size: 0.84rem; color: #cbd5e1; padding: 4px 0; display: flex; gap: 8px; }
+
+  /* Interactive Workflow Track */
+  .wf-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .wf-track { position: relative; display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; padding: 16px 6px; margin-bottom: 14px; }
+  @media (max-width: 860px) { .wf-track { grid-template-columns: repeat(auto-fit, minmax(112px, 1fr)); } .wf-line { display: none; } }
+  .wf-line { position: absolute; left: 6%; right: 6%; top: 38px; height: 4px; border-radius: 999px; background: rgba(148,163,184,0.2); z-index: 0; overflow: hidden; }
+  .wf-line-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #22d3ee, #34d399); transition: width 0.55s cubic-bezier(0.3,0.8,0.3,1); box-shadow: 0 0 12px rgba(52,211,153,0.7); }
+  .wf-node { position: relative; z-index: 1; cursor: pointer; text-align: center; background: transparent; border: none; color: var(--muted); font-family: inherit; transition: transform 0.25s ease; }
+  .wf-node:hover { transform: translateY(-2px); }
+  .wf-circle {
+    width: 44px; height: 44px; margin: 0 auto 8px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 0.9rem;
+    background: #0f2036; border: 2px solid rgba(148,163,184,0.35); color: #94a3b8; transition: all 0.35s ease;
+  }
+  .wf-node.done .wf-circle { border-color: var(--cyan); color: #fff; background: rgba(34,211,238,0.2); }
+  .wf-node.active .wf-circle {
+    border-color: var(--emerald); background: linear-gradient(135deg, #059669, #0891b2); color: #fff;
+    box-shadow: 0 0 0 7px rgba(52,211,153,0.18), 0 0 22px rgba(52,211,153,0.55);
+    animation: activeRing 1.8s ease-in-out infinite;
+  }
+  @keyframes activeRing {
+    0%,100% { box-shadow: 0 0 0 6px rgba(52,211,153,0.2), 0 0 20px rgba(52,211,153,0.5); }
+    50% { box-shadow: 0 0 0 12px rgba(52,211,153,0.05), 0 0 28px rgba(52,211,153,0.75); }
+  }
+  .wf-label { font-size: 0.73rem; font-weight: 700; color: var(--muted); line-height: 1.25; }
+  .wf-node.active .wf-label, .wf-node.done .wf-label { color: #f1f5f9; }
+  .wf-detail {
+    display: grid; grid-template-columns: 1.15fr 1fr; gap: 16px;
+    background: rgba(6,16,29,0.68); border: 1px solid rgba(52,211,153,0.28);
+    border-radius: 12px; padding: 18px; animation: panelSwap 0.35s ease;
+  }
+  @media (max-width: 780px) { .wf-detail { grid-template-columns: 1fr; } }
+  @keyframes panelSwap { from{opacity:0;transform:translateY(6px);} to{opacity:1;transform:translateY(0);} }
+  .wf-detail h3 { font-size: 1.05rem; color: var(--emerald); margin-bottom: 6px; }
+  .wf-detail p { font-size: 0.87rem; color: #dbeafe; margin-bottom: 10px; }
+  .interview-say { font-size: 0.82rem; background: rgba(52,211,153,0.10); border-left: 3px solid var(--emerald); padding: 9px 11px; border-radius: 6px; color: #d1fae5; }
+  pre.code {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 0.75rem; line-height: 1.5;
+    background: #040b14; color: #a7f3d0; border: 1px solid rgba(148,163,184,0.18);
+    border-radius: 9px; padding: 12px; overflow-x: auto; white-space: pre-wrap; word-break: break-word;
+  }
+
+  /* Access Control & CSRF Simulator */
+  .sim-controls { display: grid; grid-template-columns: 1fr 1.3fr auto; gap: 12px; align-items: end; margin-bottom: 16px; }
+  @media (max-width: 780px) { .sim-controls { grid-template-columns: 1fr; } }
+  label.sim-lbl { display: block; font-size: 0.74rem; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); font-weight: 700; margin-bottom: 5px; }
+  select.sim-sel {
+    width: 100%; background: rgba(6,16,29,0.85); color: #f8fafc;
+    border: 1px solid var(--border); border-radius: 9px; padding: 10px 12px; font-size: 0.86rem; outline: none;
+  }
+  select.sim-sel:focus { border-color: var(--emerald); }
+  .sim-stage {
+    display: grid; grid-template-columns: 1fr 80px 1.2fr 80px 1fr; gap: 8px; align-items: center;
+    padding: 16px; border-radius: 12px; background: rgba(6,16,29,0.72); border: 1px solid var(--border);
+  }
+  @media (max-width: 820px) { .sim-stage { grid-template-columns: 1fr; text-align: center; } .sim-arrow { transform: rotate(90deg); } }
+  .stage-box {
+    border: 1px solid rgba(148,163,184,0.28); border-radius: 11px; padding: 14px; text-align: center;
+    background: #0f2036; transition: all 0.35s ease;
+  }
+  .stage-box.allow { border-color: var(--emerald); box-shadow: 0 0 22px rgba(52,211,153,0.3); }
+  .stage-box.redir { border-color: var(--amber); box-shadow: 0 0 22px rgba(251,191,36,0.28); }
+  .stage-box.deny { border-color: var(--red); box-shadow: 0 0 22px rgba(248,113,113,0.32); animation: shake 0.42s ease; }
+  @keyframes shake { 0%,100%{transform:translateX(0);} 20%{transform:translateX(-6px);} 40%{transform:translateX(6px);} 60%{transform:translateX(-4px);} 80%{transform:translateX(4px);} }
+  .sim-arrow { text-align: center; font-size: 1.35rem; color: var(--muted); font-weight: 800; }
+  .sim-result {
+    margin-top: 14px; padding: 13px 16px; border-radius: 10px;
+    background: rgba(52,211,153,0.08); border: 1px solid rgba(52,211,153,0.26); font-size: 0.87rem;
+  }
+  .sim-result.redir { background: rgba(251,191,36,0.10); border-color: rgba(251,191,36,0.4); color: #fef3c7; }
+  .sim-result.deny { background: rgba(248,113,113,0.12); border-color: rgba(248,113,113,0.42); color: #fee2e2; }
+  .sim-result.allow { background: rgba(52,211,153,0.12); border-color: rgba(52,211,153,0.42); color: #d1fae5; }
+
+  /* Decision Cards */
+  .decision-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+  .dec-card { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px; padding: 14px; transition: transform 0.24s ease, border-color 0.24s ease; }
+  .dec-card:hover { transform: translateY(-3px); border-color: var(--emerald); }
+  .dec-title { font-weight: 800; font-size: 0.88rem; color: #f8fafc; margin-bottom: 6px; }
+  .dec-vs { font-size: 0.75rem; margin-bottom: 7px; display: flex; flex-direction: column; gap: 3px; }
+  .dec-good { color: #6ee7b7; } .dec-bad { color: #fca5a5; }
+  .dec-why { font-size: 0.8rem; color: #cbd5e1; }
+
+  /* Q&A Accordion */
+  .qa-toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+  .search-input {
+    flex: 1; min-width: 220px; background: rgba(6,16,29,0.78); border: 1px solid var(--border);
+    border-radius: 9px; padding: 9px 13px; color: #fff; font-size: 0.85rem; outline: none;
+  }
+  .search-input:focus { border-color: var(--emerald); }
+  .prog-wrap { background: rgba(6,16,29,0.7); border: 1px solid var(--border); border-radius: 999px; height: 11px; overflow: hidden; margin: 6px 0 14px; }
+  .prog-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #6366f1, #22d3ee, #34d399); transition: width 0.45s cubic-bezier(0.3,0.8,0.3,1); }
+  .qa-item { background: var(--panel-solid); border: 1px solid var(--border); border-radius: 12px; margin-bottom: 10px; overflow: hidden; transition: border-color 0.25s ease; }
+  .qa-item.open { border-color: var(--border-bright); }
+  .qa-item.ready { border-left: 4px solid var(--emerald); }
+  .qa-item.hidden { display: none; }
+  .qa-head {
+    width: 100%; background: transparent; border: none; color: #f8fafc; font-family: inherit; font-size: 0.92rem;
+    font-weight: 700; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px; text-align: left; cursor: pointer;
+  }
+  .qa-tag {
+    font-size: 0.65rem; font-weight: 800; text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+    color: var(--emerald); background: rgba(52,211,153,0.14); border: 1px solid rgba(52,211,153,0.35); margin-right: 8px; white-space: nowrap;
+  }
+  .qa-chev { color: var(--emerald); font-size: 1rem; transition: transform 0.28s ease; flex-shrink: 0; }
+  .qa-item.open .qa-chev { transform: rotate(180deg); }
+  .qa-body { max-height: 0; overflow: hidden; transition: max-height 0.38s ease; }
+  .qa-body-inner { padding: 12px 16px 15px; font-size: 0.87rem; color: #cbd5e1; border-top: 1px solid rgba(148,163,184,0.12); }
+  .ready-toggle { display: inline-flex; align-items: center; gap: 7px; margin-top: 10px; font-size: 0.78rem; font-weight: 700; color: #6ee7b7; cursor: pointer; }
+  .ready-toggle input { accent-color: var(--emerald); width: 15px; height: 15px; cursor: pointer; }
+
+  code { font-family: "Cascadia Code", Consolas, monospace; font-size: 0.82em; background: rgba(148,163,184,0.16); color: #6ee7b7; padding: 1px 5px; border-radius: 4px; }
+  footer { text-align: center; color: var(--muted); font-size: 0.8rem; margin-top: 44px; padding-top: 18px; border-top: 1px solid var(--border); }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand"><span class="brand-dot"></span> ShipShare · Phase 2</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#built">What Was Built</a>
+      <a href="#workflow">Login Flow</a>
+      <a href="#simulator">RBAC &amp; CSRF Lab</a>
+      <a href="#decisions">Security Decisions</a>
+      <a href="#qa">Interview Q&amp;A</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+  <header class="hero" id="overview">
+    <svg class="hero-bg" viewBox="0 0 1200 300" preserveAspectRatio="none">
+      <path d="M -20 215 C 220 110, 480 265, 720 115 S 1020 225, 1220 95" fill="none" stroke="rgba(52,211,153,0.55)" stroke-width="2" class="dash"/>
+      <path d="M -20 260 C 260 190, 520 275, 810 180 S 1060 250, 1220 155" fill="none" stroke="rgba(129,140,248,0.35)" stroke-width="1.5" class="dash"/>
+      <g class="shield-orb">
+        <circle cx="0" cy="0" r="16" fill="rgba(52,211,153,0.22)"/>
+        <circle cx="0" cy="0" r="6" fill="#34d399"/>
+      </g>
+    </svg>
+    <div class="hero-content">
+      <div class="kicker">Placement Interview Interactive Guide · Phase 2</div>
+      <h1>ShipShare — <span>Authentication &amp; Spring Security</span></h1>
+      <p class="lead">
+        Session-based form login with BCrypt password hashing, CSRF protection, role-based access control (<code>PROVIDER</code> vs <code>EXPORTER</code>), interactive login pipeline, live RBAC/CSRF simulator, and 12 placement interview Q&amp;As.
+      </p>
+      <div class="tech-pills">
+        <span class="pill">Spring Security 6</span>
+        <span class="pill">BCryptPasswordEncoder</span>
+        <span class="pill">Session + JSESSIONID</span>
+        <span class="pill">CSRF Enabled</span>
+        <span class="pill">Thymeleaf Extras</span>
+        <span class="pill">Spring Validation</span>
+        <span class="pill">MockMvc + Mockito</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-num" data-count="3">0</div><div class="stat-label">Security Classes</div></div>
+        <div class="stat"><div class="stat-num" data-count="4">0</div><div class="stat-label">MVC Controllers</div></div>
+        <div class="stat"><div class="stat-num" data-count="6">0</div><div class="stat-label">Thymeleaf Templates</div></div>
+        <div class="stat"><div class="stat-num" data-count="2">0</div><div class="stat-label">Protected Role Prefixes</div></div>
+        <div class="stat"><div class="stat-num" data-count="6" data-suffix="/6">0</div><div class="stat-label">Total Automated Tests</div></div>
+      </div>
+    </div>
+  </header>
+
+  <div class="panel pitch reveal">
+    <div>
+      <div class="sec-eyebrow" style="margin-bottom:5px;">30-Second Interview Elevator Pitch</div>
+      <blockquote id="pitchText">
+        "In Phase 2 of ShipShare, I implemented session-based authentication and role-based authorization using Spring Security 6's lambda DSL. Users register via a validated RegisterDto where emails are normalized, duplicates are rejected cleanly, and passwords are hashed with BCrypt before persisting to PostgreSQL. CustomUserDetails wraps our User entity with a ROLE_ prefix so hasRole('PROVIDER') and hasRole('EXPORTER') lock down each dashboard. On login, a custom AuthenticationSuccessHandler redirects by role. CSRF stays enabled with POST logout, and I verified registration hashing and access denial using Mockito and MockMvc with spring-security-test."
+      </blockquote>
+    </div>
+    <button class="btn primary" id="copyPitchBtn" type="button">Copy Pitch</button>
+  </div>
+
+  <!-- SECTION 1: WHAT WAS BUILT -->
+  <section id="built" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 1 · Deliverables</div>
+        <h2 class="sec-title">What Was Built in Phase 2</h2>
+        <p class="sec-sub">Filter by layer to inspect every file added or updated without touching Phase 1 entities.</p>
+      </div>
+      <div class="tabs" id="builtTabs">
+        <button class="tab active" data-filter="all">All</button>
+        <button class="tab" data-filter="sec">Security</button>
+        <button class="tab" data-filter="svc">DTO &amp; Service</button>
+        <button class="tab" data-filter="ctrl">Controllers</button>
+        <button class="tab" data-filter="view">Templates</button>
+        <button class="tab" data-filter="test">Tests</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="builtGrid">
+      <div class="item-card" data-cat="sec"><span class="badge b-sec">Dependencies</span><h3>Spring Security Starters</h3><div class="item-path">pom.xml</div><p>Added <code>spring-boot-starter-security</code>, <code>thymeleaf-extras-springsecurity6</code>, and <code>spring-security-test</code>.</p></div>
+      <div class="item-card" data-cat="sec"><span class="badge b-sec">Security</span><h3>CustomUserDetails</h3><div class="item-path">com.shipshare.security.CustomUserDetails</div><p>Wraps <code>User</code>, returns <code>ROLE_PROVIDER</code> / <code>ROLE_EXPORTER</code> authority, exposes <code>getId()</code>, <code>getName()</code>, <code>getRole()</code>.</p></div>
+      <div class="item-card" data-cat="sec"><span class="badge b-sec">Security</span><h3>CustomUserDetailsService</h3><div class="item-path">com.shipshare.security.CustomUserDetailsService</div><p>Loads users by normalized email via <code>UserRepository.findByEmail</code>; throws <code>UsernameNotFoundException</code> if missing.</p></div>
+      <div class="item-card" data-cat="sec"><span class="badge b-sec">Security</span><h3>SecurityConfig</h3><div class="item-path">com.shipshare.security.SecurityConfig</div><p>Lambda DSL filter chain, <code>BCryptPasswordEncoder</code>, role URL rules, role-based success redirect, POST logout with CSRF, 403 page.</p></div>
+      <div class="item-card" data-cat="svc"><span class="badge b-svc">DTO</span><h3>RegisterDto</h3><div class="item-path">com.shipshare.dto.RegisterDto</div><p><code>@NotBlank</code>, <code>@Email</code>, <code>@Size(min=8)</code>, <code>@NotNull</code> on role, confirmPassword, optional companyName.</p></div>
+      <div class="item-card" data-cat="svc"><span class="badge b-svc">Exception</span><h3>DuplicateEmailException</h3><div class="item-path">com.shipshare.exception.DuplicateEmailException</div><p>Simple domain exception thrown when an email already exists; global handler arrives in Phase 6.</p></div>
+      <div class="item-card" data-cat="svc"><span class="badge b-svc">Service</span><h3>AuthService</h3><div class="item-path">com.shipshare.service.AuthService</div><p>Trims/lowercases email, validates role is EXPORTER or PROVIDER, checks duplicates, BCrypt-hashes password, saves <code>User</code>.</p></div>
+      <div class="item-card" data-cat="ctrl"><span class="badge b-ctrl">Controller</span><h3>AuthController &amp; HomeController</h3><div class="item-path">com.shipshare.controller.*</div><p>Serves <code>/</code>, <code>/access-denied</code>, <code>/login</code>, <code>/register</code> with <code>@Valid + BindingResult</code>, password match check, and flash redirect.</p></div>
+      <div class="item-card" data-cat="ctrl"><span class="badge b-ctrl">Placeholder</span><h3>Role Dashboards</h3><div class="item-path">ProviderDashboardController · ExporterDashboardController</div><p>Minimal welcome pages for login redirects; clearly marked placeholders for Phase 3 &amp; Phase 4.</p></div>
+      <div class="item-card" data-cat="view"><span class="badge b-view">Templates</span><h3>6 Standalone Thymeleaf Views</h3><div class="item-path">src/main/resources/templates/</div><p><code>home</code>, <code>login</code>, <code>register</code>, <code>access-denied</code>, <code>provider/dashboard</code>, <code>exporter/dashboard</code> with Bootstrap 5 &amp; CSRF POST logout.</p></div>
+      <div class="item-card" data-cat="test"><span class="badge b-test">Unit Test</span><h3>AuthServiceTest</h3><div class="item-path">src/test/.../service/AuthServiceTest.java</div><p>Mockito test verifying BCrypt encoding (never raw), email normalization, and duplicate email rejection.</p></div>
+      <div class="item-card" data-cat="test"><span class="badge b-test">Security Test</span><h3>SecurityAccessTest</h3><div class="item-path">src/test/.../security/SecurityAccessTest.java</div><p>MockMvc test proving unauthenticated users redirect to <code>/login</code> and <code>EXPORTER</code> receives <code>403</code> on <code>/provider/dashboard</code>.</p></div>
+    </div>
+
+    <div class="scope-grid">
+      <div class="panel">
+        <h3 style="color:#6ee7b7; margin-bottom:4px;">Completed in Phase 2</h3>
+        <ul class="scope-list">
+          <li><span style="color:var(--emerald);font-weight:800;">✓</span> Session-based form login with <code>JSESSIONID</code> cookie</li>
+          <li><span style="color:var(--emerald);font-weight:800;">✓</span> BCrypt hashing + server-side role &amp; duplicate validation</li>
+          <li><span style="color:var(--emerald);font-weight:800;">✓</span> CSRF protection kept enabled (logout via POST form)</li>
+          <li><span style="color:var(--emerald);font-weight:800;">✓</span> Phase 1 entities reused untouched</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="color:#a5b4fc; margin-bottom:4px;">Future Scope (Not in Phase 2)</h3>
+        <ul class="scope-list">
+          <li><span style="color:var(--indigo);font-weight:800;">→</span> JWT / stateless token auth (unnecessary for SSR Thymeleaf apps)</li>
+          <li><span style="color:var(--indigo);font-weight:800;">→</span> Container CRUD, search &amp; booking logic (Phases 3–5)</li>
+          <li><span style="color:var(--indigo);font-weight:800;">→</span> Global <code>@ControllerAdvice</code> exception handler (Phase 6)</li>
+          <li><span style="color:var(--indigo);font-weight:800;">→</span> Shared navbar/layout fragments (Phase 7)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ANIMATED LOGIN WORKFLOW -->
+  <section id="workflow" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 2 · Animated Login Flow</div>
+        <h2 class="sec-title">How Authentication Works Request-by-Request</h2>
+        <p class="sec-sub">Click <strong>Auto-Play</strong> or any stage to trace a user logging in from browser to role-specific dashboard.</p>
+      </div>
+      <div class="wf-controls">
+        <button class="btn" id="wfPrev" type="button">← Prev</button>
+        <button class="btn primary" id="wfPlay" type="button">▶ Auto-Play</button>
+        <button class="btn" id="wfNext" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="wf-track">
+        <div class="wf-line"><div class="wf-line-fill" id="wfLineFill"></div></div>
+        <button class="wf-node active" data-step="0"><div class="wf-circle">1</div><div class="wf-label">Browser POST</div></button>
+        <button class="wf-node" data-step="1"><div class="wf-circle">2</div><div class="wf-label">CSRF Filter</div></button>
+        <button class="wf-node" data-step="2"><div class="wf-circle">3</div><div class="wf-label">AuthManager</div></button>
+        <button class="wf-node" data-step="3"><div class="wf-circle">4</div><div class="wf-label">UserDetailsSvc</div></button>
+        <button class="wf-node" data-step="4"><div class="wf-circle">5</div><div class="wf-label">BCrypt Check</div></button>
+        <button class="wf-node" data-step="5"><div class="wf-circle">6</div><div class="wf-label">Session &amp; Ctx</div></button>
+        <button class="wf-node" data-step="6"><div class="wf-circle">7</div><div class="wf-label">Role Redirect</div></button>
+      </div>
+      <div class="wf-detail" id="wfDetail"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE RBAC & CSRF SIMULATOR -->
+  <section id="simulator" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 3 · Interactive Lab</div>
+        <h2 class="sec-title">Live RBAC &amp; CSRF Filter Chain Simulator</h2>
+        <p class="sec-sub">Pick a user state and an incoming request to see how <code>SecurityConfig</code> handles it.</p>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sim-controls">
+        <div>
+          <label class="sim-lbl" for="simRole">Current User</label>
+          <select class="sim-sel" id="simRole">
+            <option value="anon">Anonymous (Logged Out)</option>
+            <option value="exporter">EXPORTER (ROLE_EXPORTER)</option>
+            <option value="provider">PROVIDER (ROLE_PROVIDER)</option>
+          </select>
+        </div>
+        <div>
+          <label class="sim-lbl" for="simReq">HTTP Request</label>
+          <select class="sim-sel" id="simReq">
+            <option value="home">GET / (Home Page)</option>
+            <option value="register">GET /register</option>
+            <option value="provDash">GET /provider/dashboard</option>
+            <option value="expDash">GET /exporter/dashboard</option>
+            <option value="logoutOk">POST /logout (with _csrf token)</option>
+            <option value="logoutNoCsrf">POST /logout (NO CSRF token)</option>
+          </select>
+        </div>
+        <button class="btn primary" id="simRunBtn" type="button">▶ Simulate Request</button>
+      </div>
+
+      <div class="sim-stage">
+        <div class="stage-box" id="stUser"><strong>Client</strong><div style="font-size:0.78rem;color:var(--muted);" id="stUserLbl">Anonymous</div></div>
+        <div class="sim-arrow">→</div>
+        <div class="stage-box" id="stFilter"><strong>SecurityFilterChain</strong><div style="font-size:0.76rem;color:var(--muted);" id="stFilterLbl">Waiting...</div></div>
+        <div class="sim-arrow">→</div>
+        <div class="stage-box" id="stResult"><strong>HTTP Response</strong><div style="font-size:0.78rem;color:var(--muted);" id="stResultLbl">—</div></div>
+      </div>
+
+      <div class="sim-result" id="simExplain">Select a user and request, then click <strong>Simulate Request</strong>.</div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: SECURITY DECISIONS -->
+  <section id="decisions" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 4 · Why X Over Y</div>
+        <h2 class="sec-title">Key Security Design Decisions</h2>
+      </div>
+    </div>
+    <div class="decision-grid">
+      <div class="dec-card"><div class="dec-title">Password Hashing</div><div class="dec-vs"><span class="dec-good">✓ BCryptPasswordEncoder</span><span class="dec-bad">✗ Plain text / MD5 / SHA-256</span></div><div class="dec-why">BCrypt adds a unique random salt per password and is intentionally slow to defeat brute-force/rainbow-table attacks.</div></div>
+      <div class="dec-card"><div class="dec-title">Auth Style</div><div class="dec-vs"><span class="dec-good">✓ Session + Form Login</span><span class="dec-bad">✗ JWT (for SSR Thymeleaf)</span></div><div class="dec-why">Server-rendered web apps work natively with HTTP sessions and <code>HttpOnly</code> cookies; JWT adds unnecessary refresh/revocation complexity.</div></div>
+      <div class="dec-card"><div class="dec-title">CSRF Protection</div><div class="dec-vs"><span class="dec-good">✓ Enabled + POST /logout</span><span class="dec-bad">✗ csrf().disable()</span></div><div class="dec-why">Browsers auto-send session cookies; CSRF tokens prove state-changing POST requests came from ShipShare's own forms.</div></div>
+      <div class="dec-card"><div class="dec-title">Role Prefix</div><div class="dec-vs"><span class="dec-good">✓ ROLE_PROVIDER + hasRole()</span><span class="dec-bad">✗ PROVIDER + hasRole()</span></div><div class="dec-why"><code>hasRole("PROVIDER")</code> silently checks for authority <code>"ROLE_PROVIDER"</code>—missing the prefix causes constant 403s.</div></div>
+      <div class="dec-card"><div class="dec-title">Form Binding</div><div class="dec-vs"><span class="dec-good">✓ RegisterDto</span><span class="dec-bad">✗ Binding directly to User entity</span></div><div class="dec-why">Prevents mass-assignment vulnerabilities and keeps validation rules separate from persistence entities.</div></div>
+      <div class="dec-card"><div class="dec-title">Security Config API</div><div class="dec-vs"><span class="dec-good">✓ SecurityFilterChain bean</span><span class="dec-bad">✗ WebSecurityConfigurerAdapter</span></div><div class="dec-why">Uses Spring Security 6's modern lambda DSL; the adapter class was removed in Spring Security 6.</div></div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: INTERVIEW Q&A -->
+  <section id="qa" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 5 · Placement Prep</div>
+        <h2 class="sec-title">Top 12 Phase 2 Interview Questions</h2>
+        <p class="sec-sub">Search, expand, and check off questions as you practice (saved in your browser).</p>
+      </div>
+      <div style="font-size:0.86rem; font-weight:800; color:var(--emerald);" id="readyCount">Ready: 0 / 12</div>
+    </div>
+    <div class="prog-wrap"><div class="prog-bar" id="readyBar"></div></div>
+    <div class="qa-toolbar">
+      <input class="search-input" id="qaSearch" type="text" placeholder="Search: BCrypt, CSRF, hasRole, Session, UserDetailsService, MockMvc..." />
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="expandAllBtn" type="button">Expand All</button>
+        <button class="btn" id="collapseAllBtn" type="button">Collapse All</button>
+      </div>
+    </div>
+    <div id="qaList"></div>
+  </section>
+
+  <footer>
+    ShipShare · Phase 2 Interactive Interview Guide · Spring Security 6 / BCrypt / Sessions / CSRF
+  </footer>
+</div>
+
+<script>
+(() => {
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add("visible"); revealObs.unobserve(e.target); } });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+  document.querySelectorAll(".stat-num").forEach(el => {
+    const target = Number(el.dataset.count), suffix = el.dataset.suffix || "";
+    let cur = 0;
+    const tick = () => { cur++; el.textContent = cur + suffix; if (cur < target) setTimeout(tick, 130); };
+    setTimeout(tick, 320);
+  });
+
+  const copyBtn = document.getElementById("copyPitchBtn");
+  copyBtn.addEventListener("click", async () => {
+    try { await navigator.clipboard.writeText(document.getElementById("pitchText").innerText.trim()); } catch {}
+    copyBtn.textContent = "✓ Copied!";
+    setTimeout(() => (copyBtn.textContent = "Copy Pitch"), 1600);
+  });
+
+  const navLinks = [...document.querySelectorAll("#navLinks a")];
+  const secObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+    });
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  document.querySelectorAll("header[id], section[id]").forEach(s => secObs.observe(s));
+
+  const builtTabs = document.querySelectorAll("#builtTabs .tab");
+  const builtCards = document.querySelectorAll("#builtGrid .item-card");
+  builtTabs.forEach(tab => tab.addEventListener("click", () => {
+    builtTabs.forEach(t => t.classList.remove("active"));
+    tab.classList.add("active");
+    const f = tab.dataset.filter;
+    builtCards.forEach(c => c.classList.toggle("hidden", f !== "all" && c.dataset.cat !== f));
+  }));
+
+  const stepsData = [
+    {
+      title: "1 · Browser Submits POST /login",
+      desc: "User enters email and password on login.html. Thymeleaf's th:action=\"@{/login}\" automatically includes a hidden _csrf token input.",
+      say: "We set usernameParameter('email') because ShipShare identifies users by email instead of a separate username field.",
+      code: `POST /login\nemail=provider@shipshare.com\npassword=MyStrongPass1\n_csrf=8f3c...`
+    },
+    {
+      title: "2 · SecurityFilterChain & CsrfFilter",
+      desc: "The request enters Spring Security's servlet filter chain. CsrfFilter validates the hidden _csrf token against the session token before authentication even begins.",
+      say: "Never disable CSRF for cookie-based form logins—it blocks forged cross-site POST requests automatically.",
+      code: `CsrfFilter → token valid ✓\nUsernamePasswordAuthenticationFilter\n  intercepts POST /login`
+    },
+    {
+      title: "3 · AuthenticationManager Delegates",
+      desc: "UsernamePasswordAuthenticationFilter builds an unauthenticated UsernamePasswordAuthenticationToken and hands it to AuthenticationManager (ProviderManager → DaoAuthenticationProvider).",
+      say: "Filters stay thin; DaoAuthenticationProvider coordinates user loading and password comparison.",
+      code: `Token(principal="provider@shipshare.com",\n      credentials="MyStrongPass1",\n      authenticated=false)`
+    },
+    {
+      title: "4 · CustomUserDetailsService Hits PostgreSQL",
+      desc: "DaoAuthenticationProvider calls loadUserByUsername(email), which trims/lowercases the email and calls userRepository.findByEmail(...), wrapping the User inside CustomUserDetails.",
+      say: "CustomUserDetails returns 'ROLE_' + user.getRole().name() so hasRole() matches cleanly.",
+      code: `SELECT * FROM users\nWHERE email = 'provider@shipshare.com';\n→ new CustomUserDetails(user)`
+    },
+    {
+      title: "5 · BCrypt Password Verification",
+      desc: "BCryptPasswordEncoder.matches(rawPassword, storedHash) extracts the salt from the stored $2a$10$... hash, hashes the input, and compares in constant time. Wrong password → redirect to /login?error.",
+      say: "We never decrypt passwords—BCrypt is one-way, salted, and intentionally slow to stop brute-force attacks.",
+      code: `passwordEncoder.matches(\n  "MyStrongPass1",\n  "$2a$10$N9qo8uLOickgx2..."\n) → true ✓`
+    },
+    {
+      title: "6 · Session & SecurityContext Created",
+      desc: "On success, Spring rotates the session ID (preventing session fixation), stores the authenticated Authentication object inside SecurityContextHolder, and sends Set-Cookie: JSESSIONID=...; HttpOnly.",
+      say: "On subsequent requests, Spring reads SecurityContext from the server session—no password is sent again.",
+      code: `SecurityContextHolder.getContext()\n  .setAuthentication(authenticatedToken);\nSet-Cookie: JSESSIONID=abc123; HttpOnly`
+    },
+    {
+      title: "7 · Custom SuccessHandler Redirects by Role",
+      desc: "Our roleBasedSuccessHandler inspects the granted authority and sends PROVIDER to /provider/dashboard and EXPORTER to /exporter/dashboard.",
+      say: "Role-based redirect lands each user directly in their own workflow after login.",
+      code: `if ("ROLE_PROVIDER".equals(role))\n  redirect("/provider/dashboard");\nelse if ("ROLE_EXPORTER".equals(role))\n  redirect("/exporter/dashboard");`
+    }
+  ];
+
+  let wfIndex = 0, wfTimer = null;
+  const wfNodes = document.querySelectorAll(".wf-node");
+  const wfLineFill = document.getElementById("wfLineFill");
+  const wfDetail = document.getElementById("wfDetail");
+  const wfPlayBtn = document.getElementById("wfPlay");
+  function renderWf(i) {
+    wfIndex = (i + stepsData.length) % stepsData.length;
+    wfNodes.forEach((n, idx) => { n.classList.toggle("active", idx === wfIndex); n.classList.toggle("done", idx < wfIndex); });
+    wfLineFill.style.width = `${(wfIndex / (stepsData.length - 1)) * 100}%`;
+    const d = stepsData[wfIndex];
+    wfDetail.style.animation = "none"; void wfDetail.offsetWidth; wfDetail.style.animation = "panelSwap 0.35s ease";
+    wfDetail.innerHTML = `<div><h3>${d.title}</h3><p>${d.desc}</p><div class="interview-say"><strong>Interview Angle:</strong> ${d.say}</div></div><pre class="code">${d.code}</pre>`;
+  }
+  wfNodes.forEach(n => n.addEventListener("click", () => { stopAuto(); renderWf(Number(n.dataset.step)); }));
+  document.getElementById("wfPrev").addEventListener("click", () => { stopAuto(); renderWf(wfIndex - 1); });
+  document.getElementById("wfNext").addEventListener("click", () => { stopAuto(); renderWf(wfIndex + 1); });
+  function stopAuto() { if (wfTimer) { clearInterval(wfTimer); wfTimer = null; } wfPlayBtn.textContent = "▶ Auto-Play"; }
+  wfPlayBtn.addEventListener("click", () => {
+    if (wfTimer) { stopAuto(); return; }
+    wfPlayBtn.textContent = "⏸ Pause";
+    wfTimer = setInterval(() => renderWf(wfIndex + 1), 2700);
+  });
+  renderWf(0);
+
+  // RBAC & CSRF Simulator
+  document.getElementById("simRunBtn").addEventListener("click", () => {
+    const role = document.getElementById("simRole").value;
+    const req = document.getElementById("simReq").value;
+    const stUser = document.getElementById("stUser"), stFilter = document.getElementById("stFilter"), stResult = document.getElementById("stResult");
+    const explain = document.getElementById("simExplain");
+    [stUser, stFilter, stResult].forEach(el => el.className = "stage-box");
+    document.getElementById("stUserLbl").textContent = role === "anon" ? "Anonymous" : role === "exporter" ? "ROLE_EXPORTER" : "ROLE_PROVIDER";
+
+    let kind = "allow", flt = "", res = "", msg = "";
+    if (req === "home" || req === "register") {
+      flt = "permitAll()"; res = "200 OK";
+      msg = `<strong>Allowed (200 OK):</strong> Public route matched <code>.requestMatchers("/", "/register", ...).permitAll()</code>.`;
+    } else if (req === "logoutNoCsrf") {
+      kind = "deny"; flt = "CsrfFilter BLOCKED"; res = "403 Forbidden";
+      msg = `<strong>Blocked by CSRF Protection (403):</strong> Missing <code>_csrf</code> token on <code>POST /logout</code>. A malicious site cannot silently log your users out.`;
+    } else if (req === "logoutOk") {
+      kind = "redir"; flt = "CsrfFilter ✓ → LogoutFilter"; res = "302 → /login?logout";
+      msg = `<strong>Logged Out (302):</strong> CSRF token matched, session invalidated, <code>JSESSIONID</code> cookie deleted, redirected to <code>/login?logout</code>.`;
+    } else if (req === "provDash") {
+      if (role === "anon") {
+        kind = "redir"; flt = "hasRole('PROVIDER') → Unauth"; res = "302 → /login";
+        msg = `<strong>Redirected to Login (302):</strong> Unauthenticated user hit protected <code>/provider/dashboard</code>, so Spring Security sends them to <code>/login</code>.`;
+      } else if (role === "exporter") {
+        kind = "deny"; flt = "ROLE_EXPORTER ≠ ROLE_PROVIDER"; res = "403 → /access-denied";
+        msg = `<strong>Access Denied (403):</strong> Authenticated user lacks <code>ROLE_PROVIDER</code>. Forwarded to <code>/access-denied</code> with HTTP 403.`;
+      } else {
+        flt = "ROLE_PROVIDER matched ✓"; res = "200 OK (dashboard)";
+        msg = `<strong>Allowed (200 OK):</strong> Authority <code>ROLE_PROVIDER</code> satisfies <code>hasRole("PROVIDER")</code>.`;
+      }
+    } else if (req === "expDash") {
+      if (role === "anon") {
+        kind = "redir"; flt = "hasRole('EXPORTER') → Unauth"; res = "302 → /login";
+        msg = `<strong>Redirected to Login (302):</strong> Unauthenticated user hit protected <code>/exporter/dashboard</code>.`;
+      } else if (role === "provider") {
+        kind = "deny"; flt = "ROLE_PROVIDER ≠ ROLE_EXPORTER"; res = "403 → /access-denied";
+        msg = `<strong>Access Denied (403):</strong> Authenticated user lacks <code>ROLE_EXPORTER</code>. Forwarded to <code>/access-denied</code> with HTTP 403.`;
+      } else {
+        flt = "ROLE_EXPORTER matched ✓"; res = "200 OK (dashboard)";
+        msg = `<strong>Allowed (200 OK):</strong> Authority <code>ROLE_EXPORTER</code> satisfies <code>hasRole("EXPORTER")</code>.`;
+      }
+    }
+    stFilter.classList.add(kind); stResult.classList.add(kind);
+    document.getElementById("stFilterLbl").textContent = flt;
+    document.getElementById("stResultLbl").textContent = res;
+    explain.className = "sim-result " + kind;
+    explain.innerHTML = msg;
+  });
+
+  // Interview Q&A
+  const qaData = [
+    ["Hashing", "1. Why use BCrypt instead of MD5 or SHA-256 for passwords?", "MD5 and SHA-256 are fast general-purpose hashes designed for checksums, making brute-force cracking easy on GPUs. BCrypt generates a unique random salt per password (preventing rainbow tables) and includes an adjustable work factor so guessing passwords is intentionally slow."],
+    ["Core API", "2. What is the role of UserDetailsService in Spring Security?", "UserDetailsService bridges Spring Security and your database. Given the login identifier (email in ShipShare), loadUserByUsername loads the User entity and returns a UserDetails object containing the hashed password and granted authorities so DaoAuthenticationProvider can verify credentials."],
+    ["Roles", "3. What is the difference between hasRole('PROVIDER') and hasAuthority('PROVIDER')?", "hasRole('PROVIDER') automatically prepends 'ROLE_' and checks for authority 'ROLE_PROVIDER'. hasAuthority('PROVIDER') checks for the exact string with no prefix. Because our CustomUserDetails adds 'ROLE_' + role name, hasRole('PROVIDER') works seamlessly."],
+    ["CSRF", "4. Why keep CSRF enabled for form login and make logout a POST request?", "Browsers automatically attach session cookies on cross-site requests. With CSRF enabled, Spring embeds a secret token in every form (login, register, logout). Making logout a POST with a CSRF token prevents an attacker's page from forcing users to log out via an embedded GET image tag."],
+    ["Architecture", "5. Walk through Spring Security's login filter chain.", "POST /login passes CsrfFilter -> UsernamePasswordAuthenticationFilter -> AuthenticationManager -> DaoAuthenticationProvider -> CustomUserDetailsService (PostgreSQL) -> BCrypt matches() -> session rotated & SecurityContext stored -> custom AuthenticationSuccessHandler redirects by role."],
+    ["Sessions", "6. Where does Spring Security store the logged-in user between requests?", "Inside SecurityContextHolder, persisted across HTTP requests in the server-side HttpSession (linked to the browser by the HttpOnly JSESSIONID cookie). On each new request, SecurityContextHolderFilter restores it before authorization rules run."],
+    ["Security", "7. Why choose session-based form login instead of JWT in Phase 2?", "ShipShare is a server-rendered Thymeleaf web app where browsers naturally manage HttpOnly session cookies and server-side logout/invalidation is instant. JWT shines for stateless SPAs/mobile APIs and would add refresh/revocation bloat right now."],
+    ["Validation", "8. Why use RegisterDto instead of binding the signup form directly to the User entity?", "DTOs separate UI form concerns (like confirmPassword) from DB schema, enable clean Bean Validation, and prevent mass-assignment attacks where a crafted request alters unintended entity fields like id or version."],
+    ["Security", "9. Why lowercase/trim email and validate role server-side?", "Trimming/lowercasing avoids duplicate accounts differing only by case (e.g. User@A.com vs user@a.com). Validating role server-side stops someone from tampering with the HTML dropdown to submit an unauthorized role."],
+    ["Config", "10. What replaced WebSecurityConfigurerAdapter in Spring Security 6?", "Declaring a @Bean SecurityFilterChain configured with the lambda DSL (authorizeHttpRequests, formLogin, logout, exceptionHandling) plus a @Bean PasswordEncoder."],
+    ["Views", "11. How do sec:authorize and th:action help in Thymeleaf?", "th:action automatically injects the hidden _csrf token into POST forms. sec:authorize conditionally renders UI elements (like Log In vs Dashboard buttons) based on the user's authentication state and role."],
+    ["Testing", "12. Why did SecurityAccessTest verify both status 403 and forwardedUrl('/access-denied')?", "Because Spring Security's accessDeniedPage('/access-denied') sets HTTP status 403 Forbidden and performs a server-side forward to /access-denied—proving both security enforcement and proper error-page UX."]
+  ];
+
+  const storageKey = "shipshare_p2_ready_v1";
+  let readySet = new Set();
+  try { readySet = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch {}
+  const qaList = document.getElementById("qaList"), readyCount = document.getElementById("readyCount"), readyBar = document.getElementById("readyBar");
+  function updateReady() {
+    readyCount.textContent = `Ready: ${readySet.size} / ${qaData.length}`;
+    readyBar.style.width = `${(readySet.size / qaData.length) * 100}%`;
+    try { localStorage.setItem(storageKey, JSON.stringify([...readySet])); } catch {}
+  }
+  qaData.forEach(([tag, q, a], i) => {
+    const item = document.createElement("div");
+    item.className = "qa-item" + (readySet.has(i) ? " ready" : "") + (i === 0 ? " open" : "");
+    item.dataset.search = `${tag} ${q} ${a}`.toLowerCase();
+    item.innerHTML = `<button class="qa-head" type="button"><span><span class="qa-tag">${tag}</span>${q}</span><span class="qa-chev">▾</span></button><div class="qa-body"><div class="qa-body-inner"><p>${a}</p><label class="ready-toggle"><input type="checkbox" ${readySet.has(i) ? "checked" : ""}/> Mark Ready for Interview</label></div></div>`;
+    const body = item.querySelector(".qa-body");
+    item.querySelector(".qa-head").addEventListener("click", () => {
+      const open = item.classList.toggle("open");
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "0px";
+    });
+    item.querySelector("input").addEventListener("change", (e) => {
+      if (e.target.checked) readySet.add(i); else readySet.delete(i);
+      item.classList.toggle("ready", e.target.checked);
+      updateReady();
+    });
+    qaList.appendChild(item);
+    if (i === 0) requestAnimationFrame(() => (body.style.maxHeight = body.scrollHeight + "px"));
+  });
+  updateReady();
+  document.getElementById("qaSearch").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    qaList.querySelectorAll(".qa-item").forEach(item => item.classList.toggle("hidden", q && !item.dataset.search.includes(q)));
+  });
+  document.getElementById("expandAllBtn").addEventListener("click", () => qaList.querySelectorAll(".qa-item:not(.hidden)").forEach(i => { i.classList.add("open"); const b = i.querySelector(".qa-body"); b.style.maxHeight = b.scrollHeight + "px"; }));
+  document.getElementById("collapseAllBtn").addEventListener("click", () => qaList.querySelectorAll(".qa-item").forEach(i => { i.classList.remove("open"); i.querySelector(".qa-body").style.maxHeight = "0px"; }));
+})();
+</script>
+</body>
+</html>

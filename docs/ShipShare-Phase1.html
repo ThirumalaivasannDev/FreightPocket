@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>ShipShare — Phase 1 Interview Guide &amp; Interactive Workflow</title>
+<style>
+  :root {
+    --bg: #07111f;
+    --bg-soft: #0c1b2e;
+    --panel: rgba(15, 29, 49, 0.86);
+    --panel-solid: #102138;
+    --border: rgba(148, 163, 184, 0.18);
+    --border-bright: rgba(56, 189, 248, 0.45);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --sky: #38bdf8;
+    --teal: #14b8a6;
+    --green: #22c55e;
+    --amber: #f59e0b;
+    --red: #ef4444;
+    --violet: #a78bfa;
+    --radius: 14px;
+    --shadow: 0 18px 42px rgba(2, 6, 23, 0.45);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: "Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+    background:
+      radial-gradient(circle at 12% 8%, rgba(14, 116, 144, 0.25), transparent 36%),
+      radial-gradient(circle at 88% 12%, rgba(56, 189, 248, 0.16), transparent 34%),
+      radial-gradient(circle at 50% 80%, rgba(20, 184, 166, 0.10), transparent 45%),
+      var(--bg);
+    color: var(--text);
+    line-height: 1.55;
+    overflow-x: hidden;
+  }
+
+  /* Animated ambient grid */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(148, 163, 184, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(148, 163, 184, 0.04) 1px, transparent 1px);
+    background-size: 46px 46px;
+    pointer-events: none;
+    z-index: -1;
+    animation: gridDrift 28s linear infinite;
+  }
+  @keyframes gridDrift {
+    from { background-position: 0 0; }
+    to { background-position: 46px 46px; }
+  }
+
+  /* Sticky Top Nav */
+  .topnav {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    backdrop-filter: blur(14px);
+    background: rgba(7, 17, 31, 0.82);
+    border-bottom: 1px solid var(--border);
+  }
+  .topnav-inner {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 800;
+    font-size: 1rem;
+    letter-spacing: -0.2px;
+  }
+  .brand-dot {
+    width: 11px;
+    height: 11px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 14px var(--cyan);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  @keyframes pulseDot {
+    0%, 100% { transform: scale(1); opacity: 1; }
+    50% { transform: scale(1.35); opacity: 0.7; }
+  }
+  .nav-links {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 600;
+    padding: 6px 11px;
+    border-radius: 999px;
+    transition: all 0.25s ease;
+    border: 1px solid transparent;
+  }
+  .nav-links a:hover, .nav-links a.active {
+    color: #fff;
+    background: rgba(34, 211, 238, 0.14);
+    border-color: rgba(34, 211, 238, 0.38);
+  }
+
+  .container {
+    max-width: 1160px;
+    margin: 0 auto;
+    padding: 28px 22px 80px;
+  }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: 40px 36px 34px;
+    background: linear-gradient(135deg, rgba(15, 29, 49, 0.96) 0%, rgba(12, 54, 83, 0.92) 55%, rgba(14, 116, 144, 0.82) 100%);
+    border: 1px solid rgba(56, 189, 248, 0.28);
+    box-shadow: var(--shadow);
+    margin-bottom: 34px;
+  }
+  .hero-route {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0.45;
+  }
+  .hero-route .route-dash {
+    stroke-dasharray: 9 9;
+    animation: dashFlow 18s linear infinite;
+  }
+  @keyframes dashFlow {
+    to { stroke-dashoffset: -360; }
+  }
+  .ship-dot {
+    offset-path: path("M -20 220 C 180 120, 420 260, 680 130 S 1020 210, 1220 90");
+    animation: sailRoute 14s linear infinite;
+  }
+  @keyframes sailRoute {
+    from { offset-distance: 0%; }
+    to { offset-distance: 100%; }
+  }
+
+  .hero-content { position: relative; z-index: 2; }
+  .kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.74rem;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--cyan);
+    background: rgba(34, 211, 238, 0.12);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    padding: 5px 12px;
+    border-radius: 999px;
+    margin-bottom: 14px;
+    animation: fadeUp 0.6s ease both;
+  }
+  .hero h1 {
+    font-size: clamp(1.9rem, 4vw, 2.85rem);
+    font-weight: 900;
+    line-height: 1.12;
+    letter-spacing: -0.6px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.7s ease 0.08s both;
+  }
+  .hero h1 span {
+    background: linear-gradient(90deg, #67e8f9, #38bdf8, #5eead4);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+  .hero p.lead {
+    max-width: 780px;
+    color: #dbeafe;
+    font-size: 1rem;
+    margin-bottom: 18px;
+    animation: fadeUp 0.75s ease 0.16s both;
+  }
+  .tech-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 24px;
+    animation: fadeUp 0.8s ease 0.24s both;
+  }
+  .pill {
+    font-size: 0.76rem;
+    font-weight: 600;
+    padding: 4px 11px;
+    border-radius: 999px;
+    background: rgba(7, 17, 31, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: #f1f5f9;
+  }
+
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+    animation: fadeUp 0.85s ease 0.3s both;
+  }
+  .stat {
+    background: rgba(7, 17, 31, 0.46);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 12px;
+    padding: 13px 15px;
+    backdrop-filter: blur(8px);
+    transition: transform 0.25s ease, border-color 0.25s ease;
+  }
+  .stat:hover {
+    transform: translateY(-3px);
+    border-color: var(--cyan);
+  }
+  .stat-num {
+    font-size: 1.65rem;
+    font-weight: 900;
+    color: var(--cyan);
+    line-height: 1.1;
+  }
+  .stat-label {
+    font-size: 0.78rem;
+    color: #cbd5e1;
+    margin-top: 2px;
+  }
+
+  /* Section Titles */
+  section { margin-top: 42px; scroll-margin-top: 76px; }
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .sec-eyebrow {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    letter-spacing: 1.3px;
+    color: var(--cyan);
+    font-weight: 800;
+    margin-bottom: 3px;
+  }
+  .sec-title {
+    font-size: 1.48rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .sec-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    max-width: 720px;
+  }
+
+  /* Reveal Animation */
+  .reveal {
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.65s cubic-bezier(0.2, 0.7, 0.2, 1), transform 0.65s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Glass Cards */
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 12px 28px rgba(2, 6, 23, 0.28);
+  }
+
+  /* Pitch Box */
+  .pitch {
+    border-left: 4px solid var(--cyan);
+    background: linear-gradient(90deg, rgba(34, 211, 238, 0.10), rgba(15, 29, 49, 0.85));
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .pitch blockquote {
+    font-size: 0.95rem;
+    color: #f1f5f9;
+    max-width: 880px;
+    line-height: 1.62;
+  }
+  .btn {
+    cursor: pointer;
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    background: rgba(14, 116, 144, 0.3);
+    color: #f8fafc;
+    font-size: 0.8rem;
+    font-weight: 700;
+    padding: 8px 14px;
+    border-radius: 9px;
+    transition: all 0.22s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover {
+    background: rgba(34, 211, 238, 0.28);
+    border-color: var(--cyan);
+    transform: translateY(-1px);
+  }
+  .btn.primary {
+    background: linear-gradient(135deg, #0284c7, #0e7490);
+    border-color: transparent;
+  }
+  .btn.primary:hover {
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.4);
+  }
+  .btn.active {
+    background: rgba(34, 211, 238, 0.25);
+    border-color: var(--cyan);
+    color: #fff;
+  }
+
+  /* Filter tabs */
+  .tabs { display: flex; gap: 7px; flex-wrap: wrap; }
+  .tab {
+    cursor: pointer;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 12px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: rgba(15, 29, 49, 0.7);
+    color: var(--muted);
+    transition: all 0.22s ease;
+  }
+  .tab:hover { color: #fff; border-color: var(--border-bright); }
+  .tab.active {
+    color: #07111f;
+    background: var(--cyan);
+    border-color: var(--cyan);
+  }
+
+  /* Built cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+    gap: 14px;
+    margin-top: 14px;
+  }
+  .item-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 16px;
+    transition: transform 0.26s ease, border-color 0.26s ease, box-shadow 0.26s ease;
+  }
+  .item-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-bright);
+    box-shadow: 0 14px 28px rgba(2, 6, 23, 0.4);
+  }
+  .item-card.hidden { display: none; }
+  .badge {
+    display: inline-block;
+    font-size: 0.66rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.6px;
+    padding: 2.5px 8px;
+    border-radius: 999px;
+    margin-bottom: 8px;
+  }
+  .b-setup { background: rgba(56, 189, 248, 0.16); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
+  .b-enum { background: rgba(167, 139, 250, 0.16); color: #c4b5fd; border: 1px solid rgba(167, 139, 250, 0.35); }
+  .b-entity { background: rgba(20, 184, 166, 0.16); color: #5eead4; border: 1px solid rgba(20, 184, 166, 0.35); }
+  .b-repo { background: rgba(245, 158, 11, 0.16); color: #fcd34d; border: 1px solid rgba(245, 158, 11, 0.35); }
+  .b-test { background: rgba(34, 197, 94, 0.16); color: #86efac; border: 1px solid rgba(34, 197, 94, 0.35); }
+
+  .item-card h3 { font-size: 0.96rem; margin-bottom: 4px; color: #f8fafc; }
+  .item-path {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.72rem;
+    color: var(--cyan);
+    margin-bottom: 7px;
+    word-break: break-all;
+  }
+  .item-card p { font-size: 0.82rem; color: #cbd5e1; }
+
+  .scope-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px;
+    margin-top: 16px;
+  }
+  .scope-list { list-style: none; margin-top: 8px; }
+  .scope-list li {
+    font-size: 0.84rem;
+    color: #cbd5e1;
+    padding: 4px 0;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .scope-list li span.ic-ok { color: var(--green); font-weight: 800; }
+  .scope-list li span.ic-next { color: var(--sky); font-weight: 800; }
+
+  /* Interactive Workflow Pipeline */
+  .wf-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 14px;
+  }
+  .wf-track {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 8px;
+    padding: 16px 6px;
+    margin-bottom: 14px;
+  }
+  @media (max-width: 860px) {
+    .wf-track { grid-template-columns: repeat(auto-fit, minmax(115px, 1fr)); }
+    .wf-line { display: none; }
+  }
+  .wf-line {
+    position: absolute;
+    left: 6%;
+    right: 6%;
+    top: 38px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.2);
+    z-index: 0;
+    overflow: hidden;
+  }
+  .wf-line-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #22d3ee, #22c55e);
+    border-radius: 999px;
+    transition: width 0.55s cubic-bezier(0.3, 0.8, 0.3, 1);
+    box-shadow: 0 0 12px rgba(34, 211, 238, 0.7);
+  }
+  .wf-node {
+    position: relative;
+    z-index: 1;
+    cursor: pointer;
+    text-align: center;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-family: inherit;
+    transition: transform 0.25s ease;
+  }
+  .wf-node:hover { transform: translateY(-2px); }
+  .wf-circle {
+    width: 44px;
+    height: 44px;
+    margin: 0 auto 8px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 0.9rem;
+    background: #0f2036;
+    border: 2px solid rgba(148, 163, 184, 0.35);
+    color: #94a3b8;
+    transition: all 0.35s ease;
+  }
+  .wf-node.done .wf-circle {
+    border-color: var(--teal);
+    color: #fff;
+    background: rgba(20, 184, 166, 0.25);
+  }
+  .wf-node.active .wf-circle {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, #0284c7, #0891b2);
+    color: #fff;
+    box-shadow: 0 0 0 7px rgba(34, 211, 238, 0.18), 0 0 22px rgba(34, 211, 238, 0.55);
+    animation: activeRing 1.8s ease-in-out infinite;
+  }
+  @keyframes activeRing {
+    0%, 100% { box-shadow: 0 0 0 6px rgba(34, 211, 238, 0.18), 0 0 20px rgba(34, 211, 238, 0.5); }
+    50% { box-shadow: 0 0 0 11px rgba(34, 211, 238, 0.05), 0 0 28px rgba(34, 211, 238, 0.75); }
+  }
+  .wf-label {
+    font-size: 0.74rem;
+    font-weight: 700;
+    color: var(--muted);
+    line-height: 1.25;
+  }
+  .wf-node.active .wf-label, .wf-node.done .wf-label { color: #f1f5f9; }
+
+  .wf-detail {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    background: rgba(7, 17, 31, 0.65);
+    border: 1px solid rgba(56, 189, 248, 0.26);
+    border-radius: 12px;
+    padding: 18px;
+    animation: panelSwap 0.35s ease;
+  }
+  @media (max-width: 780px) { .wf-detail { grid-template-columns: 1fr; } }
+  @keyframes panelSwap {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .wf-detail h3 { font-size: 1.05rem; color: var(--cyan); margin-bottom: 6px; }
+  .wf-detail p { font-size: 0.87rem; color: #dbeafe; margin-bottom: 10px; }
+  .interview-say {
+    font-size: 0.82rem;
+    background: rgba(34, 211, 238, 0.10);
+    border-left: 3px solid var(--cyan);
+    padding: 9px 11px;
+    border-radius: 6px;
+    color: #e0f2fe;
+  }
+  pre.code {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.76rem;
+    line-height: 1.5;
+    background: #050c17;
+    color: #bae6fd;
+    border: 1px solid rgba(148, 163, 184, 0.18);
+    border-radius: 9px;
+    padding: 12px;
+    overflow-x: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  /* Animated SVG Flow Line */
+  .flow-svg-wrap { margin-top: 16px; }
+  .flow-dash { stroke-dasharray: 8 6; animation: flowDash 1.4s linear infinite; }
+  @keyframes flowDash { to { stroke-dashoffset: -28; } }
+
+  /* ER Interactive Diagram */
+  .er-layout {
+    display: grid;
+    grid-template-columns: 1.65fr 1fr;
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 900px) { .er-layout { grid-template-columns: 1fr; } }
+  .er-table { cursor: pointer; transition: filter 0.25s ease; }
+  .er-table:hover { filter: drop-shadow(0 0 10px rgba(34, 211, 238, 0.45)); }
+  .er-table.selected rect.tbl-frame { stroke: #22d3ee; stroke-width: 2.6; }
+  .er-info h3 { color: var(--cyan); font-size: 1.08rem; margin-bottom: 6px; }
+  .er-cols { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.78rem; }
+  .er-cols td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  .er-cols td:first-child { font-family: "Cascadia Code", Consolas, monospace; color: #f8fafc; font-weight: 700; }
+  .er-cols td:nth-child(2) { color: #7dd3fc; font-family: "Cascadia Code", Consolas, monospace; font-size: 0.73rem; }
+  .er-cols td:last-child { color: var(--muted); }
+
+  /* Optimistic Locking Simulator */
+  .sim-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr 1fr;
+    gap: 14px;
+    margin-top: 14px;
+    align-items: stretch;
+  }
+  @media (max-width: 820px) { .sim-grid { grid-template-columns: 1fr; } }
+  .sim-card {
+    background: rgba(7, 17, 31, 0.72);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    transition: all 0.35s ease;
+    position: relative;
+  }
+  .sim-card.db-card {
+    border-color: rgba(56, 189, 248, 0.4);
+    text-align: center;
+  }
+  .sim-card.ok {
+    border-color: var(--green);
+    box-shadow: 0 0 24px rgba(34, 197, 94, 0.25);
+  }
+  .sim-card.fail {
+    border-color: var(--red);
+    box-shadow: 0 0 24px rgba(239, 68, 68, 0.28);
+    animation: shakeCard 0.45s ease;
+  }
+  @keyframes shakeCard {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-7px); }
+    40% { transform: translateX(7px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(4px); }
+  }
+  .db-metric {
+    display: inline-block;
+    margin: 6px 8px;
+    padding: 8px 14px;
+    border-radius: 10px;
+    background: rgba(15, 29, 49, 0.9);
+    border: 1px solid rgba(148, 163, 184, 0.25);
+    min-width: 112px;
+    transition: transform 0.35s ease, border-color 0.35s ease;
+  }
+  .db-metric.bump {
+    transform: scale(1.12);
+    border-color: var(--green);
+  }
+  .db-metric .val {
+    font-size: 1.35rem;
+    font-weight: 900;
+    color: var(--cyan);
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+  .db-metric .lbl { font-size: 0.7rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.7px; }
+  .sim-status {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 6px 10px;
+    border-radius: 8px;
+    background: rgba(148, 163, 184, 0.12);
+    color: #cbd5e1;
+  }
+  .sim-status.ok { background: rgba(34, 197, 94, 0.18); color: #86efac; }
+  .sim-status.fail { background: rgba(239, 68, 68, 0.18); color: #fca5a5; }
+  .sim-status.read { background: rgba(56, 189, 248, 0.18); color: #7dd3fc; }
+  .sim-narration {
+    margin-top: 14px;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background: rgba(34, 211, 238, 0.08);
+    border: 1px solid rgba(34, 211, 238, 0.28);
+    font-size: 0.87rem;
+    color: #e0f2fe;
+    min-height: 48px;
+  }
+
+  /* Design Decision Cards */
+  .decision-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 12px;
+  }
+  .dec-card {
+    background: var(--panel-solid);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    transition: transform 0.24s ease, border-color 0.24s ease;
+  }
+  .dec-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+  .dec-title { font-weight: 800; font-size: 0.88rem; color: #f8fafc; margin-bottom: 6px; }
+  .dec-vs { font-size: 0.75rem; margin-bottom: 7px; display: flex; flex-direction: column; gap: 3px; }
+  .dec-good { color: #86efac; }
+  .dec-bad { color: #fca5a5; }
+  .dec-why { font-size: 0.8rem; color: #cbd5e1; }
+
+  /* SQL Inspector */
+  .sql-layout {
+    display: grid;
+    grid-template-columns: 1fr 1.25fr;
+    gap: 14px;
+    margin-top: 14px;
+  }
+  @media (max-width: 780px) { .sql-layout { grid-template-columns: 1fr; } }
+  .sql-btn {
+    width: 100%;
+    text-align: left;
+    cursor: pointer;
+    background: rgba(7, 17, 31, 0.65);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 10px 12px;
+    margin-bottom: 8px;
+    color: var(--text);
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.76rem;
+    transition: all 0.2s ease;
+  }
+  .sql-btn:hover { border-color: var(--border-bright); }
+  .sql-btn.active {
+    border-color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+    color: #fff;
+  }
+  .sql-btn span { display: block; font-family: "Segoe UI", sans-serif; font-size: 0.7rem; color: var(--muted); margin-top: 2px; }
+
+  /* Accordion Interview Q&A */
+  .qa-toolbar {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 12px;
+  }
+  .search-input {
+    flex: 1;
+    min-width: 220px;
+    background: rgba(7, 17, 31, 0.75);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 9px 13px;
+    color: #fff;
+    font-size: 0.85rem;
+    outline: none;
+    transition: border-color 0.2s ease;
+  }
+  .search-input:focus { border-color: var(--cyan); }
+  .prog-wrap {
+    background: rgba(7, 17, 31, 0.7);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    height: 11px;
+    overflow: hidden;
+    margin: 6px 0 14px;
+  }
+  .prog-bar {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #0284c7, #22d3ee, #22c55e);
+    transition: width 0.45s cubic-bezier(0.3, 0.8, 0.3, 1);
+  }
+  .qa-item {
+    background: var(--panel-solid);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 10px;
+    overflow: hidden;
+    transition: border-color 0.25s ease;
+  }
+  .qa-item.open { border-color: var(--border-bright); }
+  .qa-item.ready { border-left: 4px solid var(--green); }
+  .qa-item.hidden { display: none; }
+  .qa-head {
+    width: 100%;
+    background: transparent;
+    border: none;
+    color: #f8fafc;
+    font-family: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    padding: 14px 16px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    text-align: left;
+    cursor: pointer;
+  }
+  .qa-tag {
+    font-size: 0.65rem;
+    font-weight: 800;
+    text-transform: uppercase;
+    padding: 2px 7px;
+    border-radius: 999px;
+    color: var(--cyan);
+    background: rgba(34, 211, 238, 0.14);
+    border: 1px solid rgba(34, 211, 238, 0.32);
+    margin-right: 8px;
+    white-space: nowrap;
+  }
+  .qa-chev {
+    color: var(--cyan);
+    font-size: 1rem;
+    transition: transform 0.28s ease;
+    flex-shrink: 0;
+  }
+  .qa-item.open .qa-chev { transform: rotate(180deg); }
+  .qa-body {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.38s ease;
+  }
+  .qa-body-inner {
+    padding: 0 16px 15px;
+    font-size: 0.87rem;
+    color: #cbd5e1;
+    border-top: 1px solid rgba(148, 163, 184, 0.12);
+    padding-top: 12px;
+  }
+  .ready-toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    margin-top: 10px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: #86efac;
+    cursor: pointer;
+  }
+  .ready-toggle input { accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+
+  code {
+    font-family: "Cascadia Code", Consolas, monospace;
+    font-size: 0.82em;
+    background: rgba(148, 163, 184, 0.16);
+    color: #7dd3fc;
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+
+  footer {
+    text-align: center;
+    color: var(--muted);
+    font-size: 0.8rem;
+    margin-top: 44px;
+    padding-top: 18px;
+    border-top: 1px solid var(--border);
+  }
+</style>
+</head>
+<body>
+
+<nav class="topnav">
+  <div class="topnav-inner">
+    <div class="brand"><span class="brand-dot"></span> ShipShare · Phase 1</div>
+    <div class="nav-links" id="navLinks">
+      <a href="#overview" class="active">Overview</a>
+      <a href="#built">What Was Built</a>
+      <a href="#workflow">Workflow</a>
+      <a href="#schema">ER Schema</a>
+      <a href="#locking">@Version Lab</a>
+      <a href="#decisions">Decisions</a>
+      <a href="#qa">Interview Q&amp;A</a>
+    </div>
+  </div>
+</nav>
+
+<div class="container">
+
+  <!-- HERO -->
+  <header class="hero" id="overview">
+    <svg class="hero-route" viewBox="0 0 1200 300" preserveAspectRatio="none">
+      <path d="M -20 220 C 180 120, 420 260, 680 130 S 1020 210, 1220 90"
+            fill="none" stroke="rgba(103,232,249,0.55)" stroke-width="2" class="route-dash"/>
+      <path d="M -20 265 C 240 200, 500 280, 800 185 S 1060 245, 1220 160"
+            fill="none" stroke="rgba(94,234,212,0.28)" stroke-width="1.5" class="route-dash"/>
+      <g class="ship-dot">
+        <rect x="-12" y="-7" width="24" height="14" rx="3" fill="#22d3ee"/>
+        <circle cx="0" cy="0" r="14" fill="rgba(34,211,238,0.25)"/>
+      </g>
+    </svg>
+    <div class="hero-content">
+      <div class="kicker">Placement Interview Interactive Guide · Phase 1</div>
+      <h1>ShipShare — <span>Data Model &amp; Persistence</span></h1>
+      <p class="lead">
+        Interactive summary, animated build workflow, live PostgreSQL ER schema, optimistic locking simulator, and 12 placement interview questions for your container space booking app.
+      </p>
+      <div class="tech-pills">
+        <span class="pill">Java 17</span>
+        <span class="pill">Spring Boot 3.4.5</span>
+        <span class="pill">Spring Data JPA / Hibernate 6</span>
+        <span class="pill">PostgreSQL 18</span>
+        <span class="pill">Maven 3.9</span>
+        <span class="pill">Lombok</span>
+        <span class="pill">JUnit 5</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat"><div class="stat-num" data-count="3">0</div><div class="stat-label">JPA Entities &amp; Tables</div></div>
+        <div class="stat"><div class="stat-num" data-count="2">0</div><div class="stat-label">String-Stored Enums</div></div>
+        <div class="stat"><div class="stat-num" data-count="3">0</div><div class="stat-label">Spring Data Repositories</div></div>
+        <div class="stat"><div class="stat-num" data-count="5">0</div><div class="stat-label">Derived Query Methods</div></div>
+        <div class="stat"><div class="stat-num" data-count="2" data-suffix="/2">0</div><div class="stat-label">Live DB Tests Passed</div></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 30s ELEVATOR PITCH -->
+  <div class="panel pitch reveal">
+    <div>
+      <div class="sec-eyebrow" style="margin-bottom:5px;">30-Second Interview Elevator Pitch</div>
+      <blockquote id="pitchText">
+        "ShipShare helps small exporters book unused CBM space inside partially filled containers listed by consolidators. In Phase 1, I built and verified the persistence layer using Spring Boot 3, Hibernate 6, and PostgreSQL: 3 entities (User, Container, Booking), 2 string-stored enums, and 3 Spring Data repositories. I kept relationships unidirectional with FetchType.LAZY, used BigDecimal for pricing and capacity, avoided Lombok @Data on entities, added named constraints, and enabled @Version optimistic locking to prevent overbooking. Everything is verified with a @DataJpaTest smoke test against real PostgreSQL."
+      </blockquote>
+    </div>
+    <button class="btn primary" id="copyPitchBtn" type="button">Copy Pitch</button>
+  </div>
+
+  <!-- SECTION 1: WHAT WAS BUILT -->
+  <section id="built" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 1 · Deliverables</div>
+        <h2 class="sec-title">What Was Done in Phase 1</h2>
+        <p class="sec-sub">Filter by layer to quickly review every file created and verified inside <code>E:\Java\Projects\FreightPocket</code>.</p>
+      </div>
+      <div class="tabs" id="builtTabs">
+        <button class="tab active" data-filter="all">All (12)</button>
+        <button class="tab" data-filter="setup">Setup</button>
+        <button class="tab" data-filter="enum">Enums</button>
+        <button class="tab" data-filter="entity">Entities</button>
+        <button class="tab" data-filter="repo">Repositories</button>
+        <button class="tab" data-filter="test">Verification</button>
+      </div>
+    </div>
+
+    <div class="cards-grid" id="builtGrid">
+      <div class="item-card" data-cat="setup"><span class="badge b-setup">Setup</span><h3>Maven Configuration</h3><div class="item-path">pom.xml</div><p>Spring Boot 3.4.5, Java 17, PostgreSQL runtime driver, Web/Thymeleaf/Validation starters, Lombok annotation processor, and test starter.</p></div>
+      <div class="item-card" data-cat="setup"><span class="badge b-setup">Setup</span><h3>Application Entry Point</h3><div class="item-path">src/main/java/com/shipshare/ShipShareApplication.java</div><p>Minimal <code>@SpringBootApplication</code> launcher so the app boots cleanly and syncs schema with PostgreSQL.</p></div>
+      <div class="item-card" data-cat="setup"><span class="badge b-setup">Config</span><h3>PostgreSQL Properties</h3><div class="item-path">src/main/resources/application.properties</div><p>Connects to <code>shipshare</code> on <code>localhost:5432</code> with <code>ddl-auto=update</code>, <code>show-sql=true</code>, and dialect-free Hibernate 6 auto-detection.</p></div>
+      <div class="item-card" data-cat="enum"><span class="badge b-enum">Enum</span><h3>User Role</h3><div class="item-path">com.shipshare.enums.Role</div><p>Defines <code>EXPORTER</code> and <code>PROVIDER</code>. Stored as readable strings with a PostgreSQL CHECK constraint.</p></div>
+      <div class="item-card" data-cat="enum"><span class="badge b-enum">Enum</span><h3>Booking Status</h3><div class="item-path">com.shipshare.enums.BookingStatus</div><p>Lifecycle states: <code>PENDING</code>, <code>CONFIRMED</code>, <code>REJECTED</code>, and <code>CANCELLED</code>.</p></div>
+      <div class="item-card" data-cat="entity"><span class="badge b-entity">Entity</span><h3>User → <code>users</code></h3><div class="item-path">com.shipshare.entity.User</div><p>Identity PK, name, unique email (<code>uk_users_email</code>), BCrypt-ready password, role, optional company name, auto <code>createdAt</code>.</p></div>
+      <div class="item-card" data-cat="entity"><span class="badge b-entity">Entity</span><h3>Container → <code>containers</code></h3><div class="item-path">com.shipshare.entity.Container</div><p>LAZY FK <code>provider_id</code>, route, departure date, type, exact <code>BigDecimal</code> CBM &amp; price, <code>@Builder.Default active=true</code>, <code>@Version</code>.</p></div>
+      <div class="item-card" data-cat="entity"><span class="badge b-entity">Entity</span><h3>Booking → <code>bookings</code></h3><div class="item-path">com.shipshare.entity.Booking</div><p>LAZY FKs to container &amp; exporter, <code>requestedCbm</code>, <code>totalPrice</code>, default <code>PENDING</code> status, created/updated timestamps, <code>@Version</code>.</p></div>
+      <div class="item-card" data-cat="repo"><span class="badge b-repo">Repository</span><h3>UserRepository</h3><div class="item-path">com.shipshare.repository.UserRepository</div><p><code>findByEmail(String)</code> and lightweight <code>existsByEmail(String)</code> derived query methods.</p></div>
+      <div class="item-card" data-cat="repo"><span class="badge b-repo">Repository</span><h3>ContainerRepository</h3><div class="item-path">com.shipshare.repository.ContainerRepository</div><p><code>findByProvider(User)</code> fetches all containers listed by a consolidator.</p></div>
+      <div class="item-card" data-cat="repo"><span class="badge b-repo">Repository</span><h3>BookingRepository</h3><div class="item-path">com.shipshare.repository.BookingRepository</div><p><code>findByExporter(User)</code> and join-based <code>findByContainerProvider(User)</code> for provider dashboards.</p></div>
+      <div class="item-card" data-cat="test"><span class="badge b-test">Verification</span><h3>Live PostgreSQL Smoke Test</h3><div class="item-path">src/test/java/.../DataModelSmokeTest.java</div><p><code>@DataJpaTest</code> with auto-rollback verifies CRUD, <code>entityManager.clear()</code> SQL reads, defaults, <code>version=0</code>, and duplicate email rejection.</p></div>
+    </div>
+
+    <div class="scope-grid">
+      <div class="panel">
+        <h3 style="color:#86efac; margin-bottom:4px;">Completed in Phase 1</h3>
+        <ul class="scope-list">
+          <li><span class="ic-ok">✓</span> PostgreSQL database <code>shipshare</code> created &amp; connected</li>
+          <li><span class="ic-ok">✓</span> All 3 tables with named PK, FK, UK, and CHECK constraints</li>
+          <li><span class="ic-ok">✓</span> Optimistic locking columns (<code>version</code>) ready for concurrency</li>
+          <li><span class="ic-ok">✓</span> <code>mvn test</code> passed 2/2 + schema verified via <code>psql</code></li>
+          <li><span class="ic-ok">✓</span> Reminder: move DB password to <code>${DB_PASSWORD}</code> before Git push</li>
+        </ul>
+      </div>
+      <div class="panel">
+        <h3 style="color:#7dd3fc; margin-bottom:4px;">Intentionally Deferred (Scope Discipline)</h3>
+        <ul class="scope-list">
+          <li><span class="ic-next">→</span> Spring Security, login/registration &amp; BCrypt hashing</li>
+          <li><span class="ic-next">→</span> Service layer rules (role checks, CBM deduction, refunds)</li>
+          <li><span class="ic-next">→</span> Controllers, DTOs, and form validation annotations</li>
+          <li><span class="ic-next">→</span> Thymeleaf UI templates and dashboards</li>
+          <li><span class="ic-next">→</span> Multi-filter container search (Phase 4)</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 2: ANIMATED WORKFLOW -->
+  <section id="workflow" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 2 · Animated Pipeline</div>
+        <h2 class="sec-title">How Phase 1 Workflow Executed</h2>
+        <p class="sec-sub">Hit <strong>Auto-Play Workflow</strong> or click any stage to trace every step from empty project to verified PostgreSQL schema.</p>
+      </div>
+      <div class="wf-controls">
+        <button class="btn" id="wfPrev" type="button">← Prev</button>
+        <button class="btn primary" id="wfPlay" type="button">▶ Auto-Play</button>
+        <button class="btn" id="wfNext" type="button">Next →</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="wf-track" id="wfTrack">
+        <div class="wf-line"><div class="wf-line-fill" id="wfLineFill"></div></div>
+        <button class="wf-node active" data-step="0"><div class="wf-circle">1</div><div class="wf-label">Skeleton</div></button>
+        <button class="wf-node" data-step="1"><div class="wf-circle">2</div><div class="wf-label">PostgreSQL</div></button>
+        <button class="wf-node" data-step="2"><div class="wf-circle">3</div><div class="wf-label">Enums &amp; Entities</div></button>
+        <button class="wf-node" data-step="3"><div class="wf-circle">4</div><div class="wf-label">Repositories</div></button>
+        <button class="wf-node" data-step="4"><div class="wf-circle">5</div><div class="wf-label">Hibernate DDL</div></button>
+        <button class="wf-node" data-step="5"><div class="wf-circle">6</div><div class="wf-label">@DataJpaTest</div></button>
+        <button class="wf-node" data-step="6"><div class="wf-circle">7</div><div class="wf-label">psql Audit</div></button>
+      </div>
+
+      <div class="wf-detail" id="wfDetail"></div>
+
+      <!-- Animated Runtime Boundary SVG -->
+      <div class="flow-svg-wrap">
+        <svg width="100%" viewBox="0 0 920 112" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+          <defs>
+            <marker id="fArr" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#22d3ee"/>
+            </marker>
+          </defs>
+          <rect x="8" y="22" width="142" height="68" rx="10" fill="rgba(148,163,184,0.06)" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <text x="79" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">FUTURE PHASE</text>
+          <text x="79" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#cbd5e1">Controller + DTO</text>
+          <text x="79" y="79" text-anchor="middle" font-size="10" fill="#64748b">Thymeleaf Views</text>
+
+          <line x1="152" y1="56" x2="188" y2="56" stroke="#64748b" stroke-width="2" class="flow-dash"/>
+
+          <rect x="192" y="22" width="142" height="68" rx="10" fill="rgba(148,163,184,0.06)" stroke="#64748b" stroke-width="1.4" stroke-dasharray="5 4"/>
+          <text x="263" y="45" text-anchor="middle" font-size="10" font-weight="700" fill="#94a3b8">FUTURE PHASE</text>
+          <text x="263" y="63" text-anchor="middle" font-size="12" font-weight="700" fill="#cbd5e1">Service Layer</text>
+          <text x="263" y="79" text-anchor="middle" font-size="10" fill="#64748b">@Transactional Rules</text>
+
+          <line x1="336" y1="56" x2="374" y2="56" stroke="#22d3ee" stroke-width="2.5" class="flow-dash" marker-end="url(#fArr)"/>
+
+          <rect x="378" y="8" width="534" height="96" rx="14" fill="rgba(14,116,144,0.16)" stroke="#22d3ee" stroke-width="1.8"/>
+          <text x="645" y="25" text-anchor="middle" font-size="10" font-weight="800" fill="#22d3ee" letter-spacing="1.2">PHASE 1 ACTIVE &amp; VERIFIED BOUNDARY</text>
+
+          <rect x="394" y="34" width="142" height="58" rx="9" fill="#0f2036" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="465" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#f8fafc">Spring Data Repo</text>
+          <text x="465" y="77" text-anchor="middle" font-size="10" fill="#94a3b8">Derived Queries</text>
+
+          <line x1="538" y1="63" x2="572" y2="63" stroke="#22d3ee" stroke-width="2.4" class="flow-dash" marker-end="url(#fArr)"/>
+
+          <rect x="576" y="34" width="142" height="58" rx="9" fill="#0f2036" stroke="#38bdf8" stroke-width="1.4"/>
+          <text x="647" y="59" text-anchor="middle" font-size="12" font-weight="700" fill="#f8fafc">Hibernate 6 ORM</text>
+          <text x="647" y="77" text-anchor="middle" font-size="10" fill="#94a3b8">SQL · Cache · @Version</text>
+
+          <line x1="720" y1="63" x2="754" y2="63" stroke="#22d3ee" stroke-width="2.4" class="flow-dash" marker-end="url(#fArr)"/>
+
+          <rect x="758" y="34" width="138" height="58" rx="9" fill="#050c17" stroke="#14b8a6" stroke-width="1.8"/>
+          <text x="827" y="59" text-anchor="middle" font-size="12" font-weight="800" fill="#5eead4">PostgreSQL 18</text>
+          <text x="827" y="77" text-anchor="middle" font-size="10" fill="#cbd5e1">shipshare DB</text>
+        </svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: INTERACTIVE ER DIAGRAM -->
+  <section id="schema" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 3 · Database Schema</div>
+        <h2 class="sec-title">Interactive ER Diagram</h2>
+        <p class="sec-sub">Click any table below to inspect its exact PostgreSQL column types, constraints, and interview notes.</p>
+      </div>
+    </div>
+
+    <div class="panel er-layout">
+      <svg width="100%" viewBox="0 0 650 320" xmlns="http://www.w3.org/2000/svg" font-family="Segoe UI, Arial, sans-serif">
+        <!-- Animated Connectors -->
+        <path d="M 192 84 L 442 84" fill="none" stroke="#22d3ee" stroke-width="2.2" class="flow-dash"/>
+        <text x="205" y="75" font-size="11" font-weight="800" fill="#22d3ee">1</text>
+        <text x="427" y="75" font-size="12" font-weight="800" fill="#22d3ee">*</text>
+        <rect x="252" y="70" width="128" height="20" rx="5" fill="#0c263b" stroke="#22d3ee" stroke-width="1"/>
+        <text x="316" y="83" text-anchor="middle" font-size="9" font-weight="700" fill="#67e8f9">fk_containers_provider</text>
+
+        <path d="M 102 184 L 102 252 L 222 252" fill="none" stroke="#38bdf8" stroke-width="2.2" class="flow-dash"/>
+        <text x="110" y="218" font-size="11" font-weight="800" fill="#38bdf8">1</text>
+        <text x="206" y="244" font-size="12" font-weight="800" fill="#38bdf8">*</text>
+        <rect x="110" y="241" width="104" height="20" rx="5" fill="#0c263b" stroke="#38bdf8" stroke-width="1"/>
+        <text x="162" y="254" text-anchor="middle" font-size="8.7" font-weight="700" fill="#7dd3fc">fk_bookings_exporter</text>
+
+        <path d="M 526 232 L 526 276 L 420 276" fill="none" stroke="#a78bfa" stroke-width="2.2" class="flow-dash"/>
+        <text x="535" y="255" font-size="11" font-weight="800" fill="#a78bfa">1</text>
+        <text x="426" y="269" font-size="12" font-weight="800" fill="#a78bfa">*</text>
+        <rect x="425" y="265" width="110" height="20" rx="5" fill="#1e1b4b" stroke="#a78bfa" stroke-width="1"/>
+        <text x="480" y="278" text-anchor="middle" font-size="8.6" font-weight="700" fill="#c4b5fd">fk_bookings_container</text>
+
+        <!-- USERS -->
+        <g class="er-table selected" data-table="users">
+          <rect class="tbl-frame" x="14" y="24" width="178" height="160" rx="10" fill="#0f2036" stroke="#38bdf8" stroke-width="2"/>
+          <path d="M 14 34 Q 14 24 24 24 L 182 24 Q 192 24 192 34 L 192 52 L 14 52 Z" fill="#0284c7"/>
+          <text x="103" y="42" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">users</text>
+          <g font-size="9.5" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace">
+            <text x="26" y="70"><tspan fill="#38bdf8" font-weight="700">PK</tspan> id</text>
+            <text x="26" y="88">   name</text>
+            <text x="26" y="106"><tspan fill="#fbbf24" font-weight="700">UQ</tspan> email</text>
+            <text x="26" y="124">   password</text>
+            <text x="26" y="142">   role (CHECK)</text>
+            <text x="26" y="160">   company_name</text>
+            <text x="26" y="176">   created_at</text>
+          </g>
+        </g>
+
+        <!-- CONTAINERS -->
+        <g class="er-table" data-table="containers">
+          <rect class="tbl-frame" x="442" y="12" width="194" height="220" rx="10" fill="#0f2036" stroke="#14b8a6" stroke-width="2"/>
+          <path d="M 442 22 Q 442 12 452 12 L 626 12 Q 636 12 636 22 L 636 40 L 442 40 Z" fill="#0e7490"/>
+          <text x="539" y="30" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">containers</text>
+          <g font-size="9.3" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace">
+            <text x="454" y="57"><tspan fill="#38bdf8" font-weight="700">PK</tspan>  id</text>
+            <text x="454" y="74"><tspan fill="#c4b5fd" font-weight="700">FK</tspan>  provider_id</text>
+            <text x="454" y="91">    origin</text>
+            <text x="454" y="108">    destination</text>
+            <text x="454" y="125">    departure_date</text>
+            <text x="454" y="142">    container_type</text>
+            <text x="454" y="159">    total_cap_cbm</text>
+            <text x="454" y="176">    avail_cap_cbm</text>
+            <text x="454" y="193">    price_per_cbm</text>
+            <text x="454" y="210">    active · created_at</text>
+            <text x="454" y="225"><tspan fill="#fca5a5" font-weight="700">VER</tspan> version</text>
+          </g>
+        </g>
+
+        <!-- BOOKINGS -->
+        <g class="er-table" data-table="bookings">
+          <rect class="tbl-frame" x="222" y="128" width="198" height="178" rx="10" fill="#0f2036" stroke="#a78bfa" stroke-width="2"/>
+          <path d="M 222 138 Q 222 128 232 128 L 410 128 Q 420 128 420 138 L 420 156 L 222 156 Z" fill="#4f46e5"/>
+          <text x="321" y="146" text-anchor="middle" font-size="12" font-weight="800" fill="#fff">bookings</text>
+          <g font-size="9.3" fill="#e2e8f0" font-family="Cascadia Code, Consolas, monospace">
+            <text x="234" y="174"><tspan fill="#38bdf8" font-weight="700">PK</tspan>  id</text>
+            <text x="234" y="191"><tspan fill="#c4b5fd" font-weight="700">FK</tspan>  container_id</text>
+            <text x="234" y="208"><tspan fill="#c4b5fd" font-weight="700">FK</tspan>  exporter_id</text>
+            <text x="234" y="225">    requested_cbm</text>
+            <text x="234" y="242">    total_price</text>
+            <text x="234" y="259">    status (CHECK)</text>
+            <text x="234" y="276">    created_at / updated</text>
+            <text x="234" y="294"><tspan fill="#fca5a5" font-weight="700">VER</tspan> version</text>
+          </g>
+        </g>
+      </svg>
+
+      <div class="er-info" id="erInfo"></div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: OPTIMISTIC LOCKING SIMULATOR -->
+  <section id="locking" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 4 · Concurrency Demo</div>
+        <h2 class="sec-title">Live <code>@Version</code> Optimistic Locking Simulator</h2>
+        <p class="sec-sub">Watch how ShipShare stops two simultaneous <strong>7 CBM</strong> bookings from overselling a container with only <strong>10 CBM</strong> available.</p>
+      </div>
+      <div class="wf-controls">
+        <button class="btn primary" id="simRunBtn" type="button">▶ Play Race Condition</button>
+        <button class="btn" id="simResetBtn" type="button">↺ Reset</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="sim-grid">
+        <div class="sim-card" id="simA">
+          <h3 style="color:#7dd3fc;">Exporter A</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Requests <strong>7.00 CBM</strong></p>
+          <div class="sim-status" id="simAStatus">Idle — Waiting to read</div>
+        </div>
+
+        <div class="sim-card db-card" id="simDB">
+          <h3 style="color:var(--cyan);">PostgreSQL · <code>containers</code> Row #1</h3>
+          <div>
+            <div class="db-metric" id="mAvail">
+              <div class="val" id="valAvail">10.00</div>
+              <div class="lbl">avail_cap_cbm</div>
+            </div>
+            <div class="db-metric" id="mVer">
+              <div class="val" id="valVer">0</div>
+              <div class="lbl">@Version</div>
+            </div>
+          </div>
+          <div style="font-size:0.74rem; color:var(--muted); margin-top:4px; font-family:Consolas, monospace;" id="simSQL">
+            -- Press "Play Race Condition"
+          </div>
+        </div>
+
+        <div class="sim-card" id="simB">
+          <h3 style="color:#c4b5fd;">Exporter B</h3>
+          <p style="font-size:0.8rem; color:var(--muted);">Requests <strong>7.00 CBM</strong></p>
+          <div class="sim-status" id="simBStatus">Idle — Waiting to read</div>
+        </div>
+      </div>
+
+      <div class="sim-narration" id="simNarration">
+        Click <strong>Play Race Condition</strong> to step through how Hibernate's <code>WHERE version = ?</code> check blocks the second stale write without locking the row during reads.
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 5: DECISIONS + SQL INSPECTOR -->
+  <section id="decisions" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 5 · Why X Over Y</div>
+        <h2 class="sec-title">Key Design Decisions &amp; SQL Inspector</h2>
+        <p class="sec-sub">High-frequency interview trade-offs plus the exact SQL generated by each repository method.</p>
+      </div>
+    </div>
+
+    <div class="decision-grid">
+      <div class="dec-card"><div class="dec-title">Lombok on Entities</div><div class="dec-vs"><span class="dec-good">✓ @Getter @Setter @Builder</span><span class="dec-bad">✗ @Data</span></div><div class="dec-why">Avoids accidental lazy loads, stack overflows, and broken proxy <code>equals/hashCode</code>.</div></div>
+      <div class="dec-card"><div class="dec-title">Relationship Direction</div><div class="dec-vs"><span class="dec-good">✓ Unidirectional @ManyToOne</span><span class="dec-bad">✗ Bidirectional @OneToMany</span></div><div class="dec-why">Mirrors SQL FK columns, avoids sync bugs, and keeps entities tiny.</div></div>
+      <div class="dec-card"><div class="dec-title">Fetch Strategy</div><div class="dec-vs"><span class="dec-good">✓ FetchType.LAZY</span><span class="dec-bad">✗ Default EAGER</span></div><div class="dec-why">Prevents wasted joins and prepares you to explain the N+1 query problem.</div></div>
+      <div class="dec-card"><div class="dec-title">Enum Persistence</div><div class="dec-vs"><span class="dec-good">✓ EnumType.STRING</span><span class="dec-bad">✗ Default ORDINAL (0,1,2)</span></div><div class="dec-why">Human-readable in DB and safe when adding/reordering constants.</div></div>
+      <div class="dec-card"><div class="dec-title">Money &amp; CBM Type</div><div class="dec-vs"><span class="dec-good">✓ BigDecimal numeric(p,s)</span><span class="dec-bad">✗ double / float</span></div><div class="dec-why">Exact base-10 arithmetic; eliminates binary rounding drift.</div></div>
+      <div class="dec-card"><div class="dec-title">Builder Defaults</div><div class="dec-vs"><span class="dec-good">✓ @Builder.Default</span><span class="dec-bad">✗ Plain initializer only</span></div><div class="dec-why">Without it, <code>.builder()</code> sets <code>active=false</code> and <code>status=null</code>.</div></div>
+      <div class="dec-card"><div class="dec-title">Named Constraints</div><div class="dec-vs"><span class="dec-good">✓ uk_users_email / fk_*</span><span class="dec-bad">✗ Random hash names</span></div><div class="dec-why">Clean, debuggable PostgreSQL errors and schema dumps.</div></div>
+      <div class="dec-card"><div class="dec-title">Hibernate 6 Dialect</div><div class="dec-vs"><span class="dec-good">✓ Auto-detection</span><span class="dec-bad">✗ Hardcoded Dialect class</span></div><div class="dec-why">Hibernate 6 reads JDBC metadata directly—zero deprecation warnings.</div></div>
+    </div>
+
+    <div class="panel sql-layout">
+      <div id="sqlButtons">
+        <div class="sec-eyebrow" style="margin-bottom:8px;">Click a Repository Method</div>
+        <button class="sql-btn active" data-sql="findByEmail">findByEmail(String email)<span>UserRepository → Optional&lt;User&gt;</span></button>
+        <button class="sql-btn" data-sql="existsByEmail">existsByEmail(String email)<span>UserRepository → boolean</span></button>
+        <button class="sql-btn" data-sql="findByProvider">findByProvider(User provider)<span>ContainerRepository → List&lt;Container&gt;</span></button>
+        <button class="sql-btn" data-sql="findByExporter">findByExporter(User exporter)<span>BookingRepository → List&lt;Booking&gt;</span></button>
+        <button class="sql-btn" data-sql="findByContainerProvider">findByContainerProvider(User provider)<span>BookingRepository → INNER JOIN</span></button>
+      </div>
+      <div>
+        <div class="sec-eyebrow" style="margin-bottom:8px;">Generated PostgreSQL SQL</div>
+        <pre class="code" id="sqlOutput"></pre>
+        <p style="font-size:0.82rem; color:var(--muted); margin-top:8px;" id="sqlNote"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: INTERVIEW Q&A -->
+  <section id="qa" class="reveal">
+    <div class="sec-head">
+      <div>
+        <div class="sec-eyebrow">Section 6 · Placement Prep</div>
+        <h2 class="sec-title">Top 12 Phase 1 Interview Questions</h2>
+        <p class="sec-sub">Search, expand, and tick <strong>Mark Ready</strong> as you practice. Your readiness score saves automatically in this browser.</p>
+      </div>
+      <div style="font-size:0.86rem; font-weight:800; color:var(--cyan);" id="readyCount">Ready: 0 / 12</div>
+    </div>
+
+    <div class="prog-wrap"><div class="prog-bar" id="readyBar"></div></div>
+
+    <div class="qa-toolbar">
+      <input class="search-input" id="qaSearch" type="text" placeholder="Search questions (e.g. LAZY, @Version, BigDecimal, JOIN, Lombok)..." />
+      <div style="display:flex; gap:8px;">
+        <button class="btn" id="expandAllBtn" type="button">Expand All</button>
+        <button class="btn" id="collapseAllBtn" type="button">Collapse All</button>
+      </div>
+    </div>
+
+    <div id="qaList"></div>
+  </section>
+
+  <footer>
+    ShipShare · Phase 1 Interactive Interview Guide · Built for Java 17 / Spring Boot 3.4.5 / Hibernate 6 / PostgreSQL 18
+  </footer>
+</div>
+
+<script>
+(() => {
+  // 1. Scroll Reveal
+  const revealObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add("visible");
+        revealObs.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  document.querySelectorAll(".reveal").forEach(el => revealObs.observe(el));
+
+  // 2. Animated KPI Counters
+  document.querySelectorAll(".stat-num").forEach(el => {
+    const target = Number(el.dataset.count);
+    const suffix = el.dataset.suffix || "";
+    let cur = 0;
+    const step = () => {
+      cur++;
+      el.textContent = cur + suffix;
+      if (cur < target) setTimeout(step, 130);
+    };
+    setTimeout(step, 350);
+  });
+
+  // 3. Copy Elevator Pitch
+  const copyBtn = document.getElementById("copyPitchBtn");
+  copyBtn.addEventListener("click", async () => {
+    const text = document.getElementById("pitchText").innerText.trim();
+    try { await navigator.clipboard.writeText(text); } catch {}
+    copyBtn.textContent = "✓ Copied!";
+    setTimeout(() => (copyBtn.textContent = "Copy Pitch"), 1700);
+  });
+
+  // 4. Nav active state
+  const navLinks = [...document.querySelectorAll("#navLinks a")];
+  const secObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        navLinks.forEach(a => a.classList.toggle("active", a.getAttribute("href") === "#" + e.target.id));
+      }
+    });
+  }, { rootMargin: "-35% 0px -55% 0px" });
+  document.querySelectorAll("header[id], section[id]").forEach(s => secObs.observe(s));
+
+  // 5. Built cards filter
+  const builtTabs = document.querySelectorAll("#builtTabs .tab");
+  const builtCards = document.querySelectorAll("#builtGrid .item-card");
+  builtTabs.forEach(tab => {
+    tab.addEventListener("click", () => {
+      builtTabs.forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      const f = tab.dataset.filter;
+      builtCards.forEach(c => {
+        c.classList.toggle("hidden", f !== "all" && c.dataset.cat !== f);
+      });
+    });
+  });
+
+  // 6. Interactive 7-Step Workflow
+  const stepsData = [
+    {
+      title: "Step 1 · Minimal Spring Boot 3 Skeleton",
+      desc: "The workspace started with only .idea/. We created a clean Maven pom.xml (Spring Boot 3.4.5, Java 17, PostgreSQL driver, Lombok annotation processing) and ShipShareApplication.java without adding controllers, security, or templates.",
+      say: "Keeping Phase 1 strictly scoped prevented mixing HTTP or security concerns before the schema was verified.",
+      code: `spring-boot-starter-parent: 3.4.5\njava.version: 17\nDeps: data-jpa, web, thymeleaf,\n      validation, postgresql, lombok, test`
+    },
+    {
+      title: "Step 2 · Create & Configure PostgreSQL 18",
+      desc: "We created the shipshare database in PostgreSQL 18 and configured application.properties with ddl-auto=update, show-sql=true, format_sql=true, and zero dialect property (Hibernate 6 auto-detects PostgreSQL).",
+      say: "In production, credentials should come from env vars like \${DB_PASSWORD} rather than staying hardcoded in properties.",
+      code: `CREATE DATABASE shipshare;\n\nspring.datasource.url=jdbc:postgresql://localhost:5432/shipshare\nspring.jpa.hibernate.ddl-auto=update\nspring.jpa.show-sql=true`
+    },
+    {
+      title: "Step 3 · Model Enums & Entities",
+      desc: "Created Role & BookingStatus enums plus User, Container, and Booking entities using @Getter/@Setter/@Builder (no @Data), FetchType.LAZY on @ManyToOne, EnumType.STRING, BigDecimal, @Builder.Default, timestamps, and @Version.",
+      say: "Unidirectional @ManyToOne mirrors SQL foreign keys directly and avoids @OneToMany lazy-loading surprises.",
+      code: `@ManyToOne(fetch = FetchType.LAZY, optional = false)\n@JoinColumn(name = "provider_id",\n  foreignKey = @ForeignKey(name = "fk_containers_provider"))\nprivate User provider;\n\n@Version\nprivate Long version;`
+    },
+    {
+      title: "Step 4 · Spring Data JPA Repositories",
+      desc: "Added UserRepository, ContainerRepository, and BookingRepository extending JpaRepository<T, Long> with 5 derived query methods—no manual SQL or boilerplate DAO classes needed.",
+      say: "Spring Data parses findByContainerProvider into an INNER JOIN through containers automatically.",
+      code: `Optional<User> findByEmail(String email);\nboolean existsByEmail(String email);\nList<Container> findByProvider(User provider);\nList<Booking> findByExporter(User exporter);\nList<Booking> findByContainerProvider(User provider);`
+    },
+    {
+      title: "Step 5 · Hibernate 6 Generates the Schema",
+      desc: "On startup, Hibernate 6 inspected the entity metadata and generated users, containers, and bookings in PostgreSQL with named unique/foreign key constraints and enum CHECK constraints.",
+      say: "Named constraints like uk_users_email make debugging SQL errors vastly easier than random generated hashes.",
+      code: `alter table users\n  add constraint uk_users_email unique (email);\nalter table containers\n  add constraint fk_containers_provider\n  foreign key (provider_id) references users;\nalter table bookings\n  add constraint fk_bookings_container\n  foreign key (container_id) references containers;`
+    },
+    {
+      title: "Step 6 · @DataJpaTest Against Real PostgreSQL",
+      desc: "Wrote DataModelSmokeTest using @AutoConfigureTestDatabase(replace = NONE) so it hits real PostgreSQL and rolls back automatically after each test. Called entityManager.clear() before reads to bypass the first-level cache.",
+      say: "Testing against real PostgreSQL caught real SQLState 23505 unique constraint behavior—not just an H2 approximation.",
+      code: `mvn test (JDK 17)\n→ Tests run: 2, Failures: 0, Errors: 0\n✓ shouldSaveAndReadProviderContainerExporterAndBooking\n✓ shouldRejectDuplicateUserEmail (SQLState 23505)`
+    },
+    {
+      title: "Step 7 · Direct PostgreSQL Schema Audit (psql)",
+      desc: "Audited public.users, public.containers, and public.bookings using psql \\dt and \\d commands to confirm exact column types, NOT NULL flags, numeric(p,s) precision, identity PKs, FKs, CHECKs, and bigint version columns.",
+      say: "Phase 1 is completely verified at both the JPA test level and the physical PostgreSQL schema level.",
+      code: `psql -U postgres -d shipshare -c "\\dt"\n public | bookings   | table | postgres\n public | containers | table | postgres\n public | users      | table | postgres`
+    }
+  ];
+
+  let wfIndex = 0;
+  let wfTimer = null;
+  const wfNodes = document.querySelectorAll(".wf-node");
+  const wfLineFill = document.getElementById("wfLineFill");
+  const wfDetail = document.getElementById("wfDetail");
+  const wfPlayBtn = document.getElementById("wfPlay");
+
+  function renderWorkflow(idx) {
+    wfIndex = (idx + stepsData.length) % stepsData.length;
+    wfNodes.forEach((n, i) => {
+      n.classList.toggle("active", i === wfIndex);
+      n.classList.toggle("done", i < wfIndex);
+    });
+    wfLineFill.style.width = `${(wfIndex / (stepsData.length - 1)) * 100}%`;
+    const d = stepsData[wfIndex];
+    wfDetail.style.animation = "none";
+    void wfDetail.offsetWidth;
+    wfDetail.style.animation = "panelSwap 0.35s ease";
+    wfDetail.innerHTML = `
+      <div>
+        <h3>${d.title}</h3>
+        <p>${d.desc}</p>
+        <div class="interview-say"><strong>Interview Angle:</strong> ${d.say}</div>
+      </div>
+      <pre class="code">${d.code}</pre>
+    `;
+  }
+  wfNodes.forEach(n => n.addEventListener("click", () => { stopAuto(); renderWorkflow(Number(n.dataset.step)); }));
+  document.getElementById("wfPrev").addEventListener("click", () => { stopAuto(); renderWorkflow(wfIndex - 1); });
+  document.getElementById("wfNext").addEventListener("click", () => { stopAuto(); renderWorkflow(wfIndex + 1); });
+
+  function stopAuto() {
+    if (wfTimer) { clearInterval(wfTimer); wfTimer = null; }
+    wfPlayBtn.textContent = "▶ Auto-Play";
+  }
+  wfPlayBtn.addEventListener("click", () => {
+    if (wfTimer) { stopAuto(); return; }
+    wfPlayBtn.textContent = "⏸ Pause";
+    wfTimer = setInterval(() => renderWorkflow(wfIndex + 1), 2800);
+  });
+  renderWorkflow(0);
+
+  // 7. Interactive ER Schema
+  const erData = {
+    users: {
+      title: "users (User.java)",
+      note: "Single table for both EXPORTER and PROVIDER accounts. Constraints: uk_users_email (UNIQUE), users_role_check (EXPORTER | PROVIDER).",
+      cols: [
+        ["id", "bigint (identity)", "Primary Key"],
+        ["name", "varchar(255) NN", "Full name"],
+        ["email", "varchar(255) NN", "UNIQUE (uk_users_email)"],
+        ["password", "varchar(255) NN", "BCrypt hash (Phase 2)"],
+        ["role", "varchar(20) NN", "EnumType.STRING"],
+        ["company_name", "varchar(255)", "Optional"],
+        ["created_at", "timestamp NN", "@CreationTimestamp"]
+      ]
+    },
+    containers: {
+      title: "containers (Container.java)",
+      note: "Owned by a PROVIDER user (role checked in Service layer later). Protected by @Version to prevent overbooking.",
+      cols: [
+        ["id", "bigint (identity)", "Primary Key"],
+        ["provider_id", "bigint NN", "FK → users.id (LAZY)"],
+        ["origin / dest", "varchar(255) NN", "Route ports"],
+        ["departure_date", "date NN", "LocalDate"],
+        ["container_type", "varchar(255)", "e.g. 20FT / 40FT"],
+        ["total_cap_cbm", "numeric(10,2) NN", "BigDecimal"],
+        ["avail_cap_cbm", "numeric(10,2) NN", "BigDecimal"],
+        ["price_per_cbm", "numeric(12,2) NN", "BigDecimal"],
+        ["active", "boolean NN", "@Builder.Default true"],
+        ["version", "bigint", "@Version optimistic lock"]
+      ]
+    },
+    bookings: {
+      title: "bookings (Booking.java)",
+      note: "Links an EXPORTER user to a Container. Constraint bookings_status_check enforces valid BookingStatus enum values.",
+      cols: [
+        ["id", "bigint (identity)", "Primary Key"],
+        ["container_id", "bigint NN", "FK → containers.id (LAZY)"],
+        ["exporter_id", "bigint NN", "FK → users.id (LAZY)"],
+        ["requested_cbm", "numeric(10,2) NN", "BigDecimal"],
+        ["total_price", "numeric(12,2) NN", "BigDecimal"],
+        ["status", "varchar(20) NN", "Default PENDING"],
+        ["created_at", "timestamp NN", "updatable = false"],
+        ["updated_at", "timestamp NN", "@UpdateTimestamp"],
+        ["version", "bigint", "@Version optimistic lock"]
+      ]
+    }
+  };
+  const erInfo = document.getElementById("erInfo");
+  const erTables = document.querySelectorAll(".er-table");
+  function selectER(name) {
+    erTables.forEach(t => t.classList.toggle("selected", t.dataset.table === name));
+    const d = erData[name];
+    erInfo.innerHTML = `
+      <h3>${d.title}</h3>
+      <p style="font-size:0.81rem; color:var(--muted); margin-bottom:6px;">${d.note}</p>
+      <table class="er-cols">
+        ${d.cols.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join("")}
+      </table>
+    `;
+  }
+  erTables.forEach(t => t.addEventListener("click", () => selectER(t.dataset.table)));
+  selectER("users");
+
+  // 8. Optimistic Locking Simulator
+  let simTimers = [];
+  const simA = document.getElementById("simA");
+  const simB = document.getElementById("simB");
+  const simAStatus = document.getElementById("simAStatus");
+  const simBStatus = document.getElementById("simBStatus");
+  const valAvail = document.getElementById("valAvail");
+  const valVer = document.getElementById("valVer");
+  const mAvail = document.getElementById("mAvail");
+  const mVer = document.getElementById("mVer");
+  const simSQL = document.getElementById("simSQL");
+  const simNarr = document.getElementById("simNarration");
+
+  function resetSim() {
+    simTimers.forEach(clearTimeout);
+    simTimers = [];
+    simA.className = "sim-card";
+    simB.className = "sim-card";
+    simAStatus.className = "sim-status";
+    simBStatus.className = "sim-status";
+    simAStatus.textContent = "Idle — Waiting to read";
+    simBStatus.textContent = "Idle — Waiting to read";
+    valAvail.textContent = "10.00";
+    valVer.textContent = "0";
+    mAvail.classList.remove("bump");
+    mVer.classList.remove("bump");
+    simSQL.textContent = '-- Press "Play Race Condition"';
+    simNarr.innerHTML = 'Click <strong>Play Race Condition</strong> to watch Hibernate stop concurrent overbooking using <code>@Version</code>.';
+  }
+  document.getElementById("simResetBtn").addEventListener("click", resetSim);
+  document.getElementById("simRunBtn").addEventListener("click", () => {
+    resetSim();
+    simTimers.push(setTimeout(() => {
+      simAStatus.className = "sim-status read";
+      simBStatus.className = "sim-status read";
+      simAStatus.textContent = "T1: Read avail=10.00, version=0";
+      simBStatus.textContent = "T1: Read avail=10.00, version=0";
+      simSQL.textContent = "SELECT avail_cap_cbm, version FROM containers WHERE id = 1;";
+      simNarr.innerHTML = '<strong>Step 1 (T1):</strong> Both exporters load the same container at <code>version = 0</code>. No database row lock is held during reads.';
+    }, 150));
+    simTimers.push(setTimeout(() => {
+      simA.classList.add("ok");
+      simAStatus.className = "sim-status ok";
+      simAStatus.textContent = "T2: Committed ✓ (1 row updated)";
+      valAvail.textContent = "3.00";
+      valVer.textContent = "1";
+      mAvail.classList.add("bump");
+      mVer.classList.add("bump");
+      simSQL.textContent = "UPDATE containers SET avail=3.00, version=1 WHERE id=1 AND version=0; -- 1 row";
+      simNarr.innerHTML = '<strong>Step 2 (T2):</strong> Exporter A commits first. <code>version=0</code> matches, so PostgreSQL updates 1 row: capacity becomes <strong>3.00 CBM</strong> and version increments to <strong>1</strong>.';
+    }, 2100));
+    simTimers.push(setTimeout(() => {
+      mAvail.classList.remove("bump");
+      mVer.classList.remove("bump");
+      simB.classList.add("fail");
+      simBStatus.className = "sim-status fail";
+      simBStatus.textContent = "T3: Rejected ✗ OptimisticLockException";
+      simSQL.textContent = "UPDATE containers SET avail=3.00, version=1 WHERE id=1 AND version=0; -- 0 rows!";
+      simNarr.innerHTML = '<strong>Step 3 (T3):</strong> Exporter B tries to update using stale <code>version=0</code>. PostgreSQL matches <strong>0 rows</strong>! Hibernate throws <code>ObjectOptimisticLockingFailureException</code>, rolling back cleanly—zero overbooking!';
+    }, 4300));
+  });
+
+  // 9. Repository SQL Inspector
+  const sqlMap = {
+    findByEmail: {
+      sql: `select u1_0.id, u1_0.company_name, u1_0.created_at,\n       u1_0.email, u1_0.name, u1_0.password, u1_0.role\nfrom users u1_0\nwhere u1_0.email = ?`,
+      note: "Returns Optional<User> so login/signup code handles missing users safely without NullPointerException."
+    },
+    existsByEmail: {
+      sql: `select u1_0.id\nfrom users u1_0\nwhere u1_0.email = ?\nfetch first ? rows only`,
+      note: "Lightweight existence check—fetches only the ID and stops after the first matching row."
+    },
+    findByProvider: {
+      sql: `select c1_0.id, c1_0.active, c1_0.available_capacity_cbm,\n       c1_0.origin, c1_0.destination, c1_0.version, ...\nfrom containers c1_0\nwhere c1_0.provider_id = ?`,
+      note: "Replaces the need for a bidirectional List<Container> @OneToMany field on User."
+    },
+    findByExporter: {
+      sql: `select b1_0.id, b1_0.container_id, b1_0.exporter_id,\n       b1_0.requested_cbm, b1_0.status, b1_0.total_price, ...\nfrom bookings b1_0\nwhere b1_0.exporter_id = ?`,
+      note: "Used for the exporter's 'My Bookings' dashboard in later phases."
+    },
+    findByContainerProvider: {
+      sql: `select b1_0.id, b1_0.container_id, b1_0.exporter_id,\n       b1_0.requested_cbm, b1_0.status, b1_0.version, ...\nfrom bookings b1_0\njoin containers c1_0 on c1_0.id = b1_0.container_id\nwhere c1_0.provider_id = ?`,
+      note: "Derived property traversal (Booking → container → provider) generates an INNER JOIN automatically!"
+    }
+  };
+  const sqlBtns = document.querySelectorAll(".sql-btn");
+  const sqlOut = document.getElementById("sqlOutput");
+  const sqlNote = document.getElementById("sqlNote");
+  function showSQL(k) {
+    sqlBtns.forEach(b => b.classList.toggle("active", b.dataset.sql === k));
+    sqlOut.textContent = sqlMap[k].sql;
+    sqlNote.textContent = sqlMap[k].note;
+  }
+  sqlBtns.forEach(b => b.addEventListener("click", () => showSQL(b.dataset.sql)));
+  showSQL("findByEmail");
+
+  // 10. Interview Q&A Accordion + Search + Readiness Tracker
+  const qaData = [
+    ["Architecture", "1. Walk me through your ShipShare data model and why you designed it this way.", "It has three core tables: users (both providers and exporters, distinguished by a Role enum), containers (capacity listings owned by a provider), and bookings (space requests linking an exporter to a container). I kept relationships unidirectional from the child side, used BigDecimal for exact pricing and CBM, and added @Version columns to prevent concurrent overbooking."],
+    ["JPA Fetch", "2. What is the difference between FetchType.LAZY and FetchType.EAGER?", "EAGER loads related entities immediately with the parent, often generating unnecessary joins or extra queries. LAZY returns a proxy and hits the database only when accessed inside an active persistence context. I explicitly set LAZY on every @ManyToOne because Hibernate defaults @ManyToOne to EAGER."],
+    ["Performance", "3. What is the N+1 query problem and how do you avoid it?", "If 1 query loads N bookings and a loop accesses booking.getContainer().getOrigin(), Hibernate fires N extra SELECTs (total N+1). Solve it using JPQL JOIN FETCH or @EntityGraph for screens that need both entities together."],
+    ["Enums", "4. Why use @Enumerated(EnumType.STRING) instead of the default ORDINAL?", "ORDINAL stores numeric indexes (0, 1, 2). Reordering or inserting a constant silently corrupts existing database rows. STRING stores readable names like 'PENDING', survives refactors, and Hibernate 6 adds a PostgreSQL CHECK constraint."],
+    ["Concurrency", "5. How does @Version optimistic locking prevent overbooking?", "Hibernate adds WHERE version = ? to every UPDATE and increments it by 1. If two exporters read a container at version 0 and try to book concurrently, the first succeeds (version 1) and the second matches 0 rows, throwing ObjectOptimisticLockingFailureException so the transaction rolls back safely."],
+    ["Concurrency", "6. Optimistic vs. Pessimistic locking — when do you choose each?", "Optimistic (@Version) assumes rare conflicts and avoids row locks during reads—ideal for web booking apps. Pessimistic (SELECT ... FOR UPDATE) locks rows until commit—better when heavy contention hits one hot row and retries are costly."],
+    ["Lombok", "7. Why shouldn't you use @Data on JPA entities?", "@Data generates equals(), hashCode(), and toString() on every field. That can trigger unwanted LAZY queries (or LazyInitializationException), infinite recursion on bidirectional links, and broken Set/Map lookups when an entity's id changes after insert."],
+    ["ORM Design", "8. Why keep relationships unidirectional without @OneToMany lists?", "Unidirectional @ManyToOne mirrors SQL foreign keys directly. Skipping List<Container> on User eliminates bidirectional sync bugs and accidental loading of huge collections. Derived repository methods cover all queries cleanly."],
+    ["Data Types", "9. Why BigDecimal for money and CBM instead of double?", "double uses binary floating point, which cannot represent 0.1 accurately (0.1 + 0.2 = 0.30000000000000004). BigDecimal maps to exact SQL numeric(precision, scale) columns so pricing and remaining capacity never drift."],
+    ["Gotcha", "10. What happens if you omit @Builder.Default on active = true or status = PENDING?", "Lombok's generated builder ignores inline field initializers. Without @Builder.Default, Container.builder() sets active to false and Booking.builder() sets status to null—violating the NOT NULL constraint."],
+    ["Testing", "11. Why call entityManager.clear() inside DataModelSmokeTest?", "Hibernate caches saved entities in its first-level persistence context within the transaction. Without clear(), repository reads might return the in-memory object instead of proving SQL SELECT queries load real PostgreSQL rows."],
+    ["Spring Data", "12. How does findByContainerProvider work without writing SQL, and where do role checks go?", "Spring Data parses Booking.container.provider and automatically generates INNER JOIN containers ON container_id = containers.id WHERE containers.provider_id = ?. Role enforcement (e.g. verifying PROVIDER role) belongs in the Service layer—not in entities or repositories."]
+  ];
+
+  const storageKey = "shipshare_p1_ready_v1";
+  let readySet = new Set();
+  try { readySet = new Set(JSON.parse(localStorage.getItem(storageKey) || "[]")); } catch {}
+
+  const qaList = document.getElementById("qaList");
+  const readyCount = document.getElementById("readyCount");
+  const readyBar = document.getElementById("readyBar");
+
+  function updateReadyUI() {
+    readyCount.textContent = `Ready: ${readySet.size} / ${qaData.length}`;
+    readyBar.style.width = `${(readySet.size / qaData.length) * 100}%`;
+    try { localStorage.setItem(storageKey, JSON.stringify([...readySet])); } catch {}
+  }
+
+  qaData.forEach(([tag, q, a], i) => {
+    const item = document.createElement("div");
+    item.className = "qa-item" + (readySet.has(i) ? " ready" : "") + (i === 0 ? " open" : "");
+    item.dataset.search = `${tag} ${q} ${a}`.toLowerCase();
+    item.innerHTML = `
+      <button class="qa-head" type="button">
+        <span><span class="qa-tag">${tag}</span>${q}</span>
+        <span class="qa-chev">▾</span>
+      </button>
+      <div class="qa-body">
+        <div class="qa-body-inner">
+          <p>${a}</p>
+          <label class="ready-toggle"><input type="checkbox" ${readySet.has(i) ? "checked" : ""} /> Mark Ready for Interview</label>
+        </div>
+      </div>
+    `;
+    const body = item.querySelector(".qa-body");
+    item.querySelector(".qa-head").addEventListener("click", () => {
+      const open = item.classList.toggle("open");
+      body.style.maxHeight = open ? body.scrollHeight + "px" : "0px";
+    });
+    item.querySelector("input").addEventListener("change", (e) => {
+      if (e.target.checked) readySet.add(i); else readySet.delete(i);
+      item.classList.toggle("ready", e.target.checked);
+      updateReadyUI();
+    });
+    qaList.appendChild(item);
+    if (i === 0) requestAnimationFrame(() => (body.style.maxHeight = body.scrollHeight + "px"));
+  });
+  updateReadyUI();
+
+  document.getElementById("qaSearch").addEventListener("input", (e) => {
+    const q = e.target.value.trim().toLowerCase();
+    qaList.querySelectorAll(".qa-item").forEach(item => {
+      item.classList.toggle("hidden", q && !item.dataset.search.includes(q));
+    });
+  });
+  document.getElementById("expandAllBtn").addEventListener("click", () => {
+    qaList.querySelectorAll(".qa-item:not(.hidden)").forEach(item => {
+      item.classList.add("open");
+      const b = item.querySelector(".qa-body");
+      b.style.maxHeight = b.scrollHeight + "px";
+    });
+  });
+  document.getElementById("collapseAllBtn").addEventListener("click", () => {
+    qaList.querySelectorAll(".qa-item").forEach(item => {
+      item.classList.remove("open");
+      item.querySelector(".qa-body").style.maxHeight = "0px";
+    });
+  });
+})();
+</script>
+</body>
+</html>

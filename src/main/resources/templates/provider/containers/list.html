@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>ShipShare - My Containers</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+<div class="container py-5">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h1 class="h3 mb-1">My Containers</h1>
+            <a th:href="@{/provider/dashboard}" class="small text-decoration-none">&larr; Back to Dashboard</a>
+        </div>
+        <a th:href="@{/provider/containers/new}" class="btn btn-primary">Add Container</a>
+    </div>
+
+    <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+    <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+    <div th:if="${#lists.isEmpty(containers)}" class="card shadow-sm">
+        <div class="card-body text-center py-5">
+            <p class="text-muted mb-3">You haven't listed any containers yet.</p>
+            <a th:href="@{/provider/containers/new}" class="btn btn-primary">Add Your First Container</a>
+        </div>
+    </div>
+
+    <div th:if="${!#lists.isEmpty(containers)}" class="card shadow-sm">
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                <tr>
+                    <th>Route</th>
+                    <th>Departure</th>
+                    <th>Type</th>
+                    <th>Total CBM</th>
+                    <th>Available CBM</th>
+                    <th>Price / CBM</th>
+                    <th>Status</th>
+                    <th class="text-end">Actions</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="c : ${containers}">
+                    <td>
+                        <span th:text="${c.origin}">Chennai</span>
+                        &rarr;
+                        <span th:text="${c.destination}">Rotterdam</span>
+                    </td>
+                    <td th:text="${c.departureDate}">2027-01-15</td>
+                    <td th:text="${c.containerType}">40FT</td>
+                    <td th:text="${c.totalCapacityCbm}">67.00</td>
+                    <td th:text="${c.availableCapacityCbm}">67.00</td>
+                    <td th:text="${c.pricePerCbm}">85.50</td>
+                    <td>
+                        <span th:if="${c.active}" class="badge bg-success">Active</span>
+                        <span th:if="${!c.active}" class="badge bg-secondary">Inactive</span>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <a th:href="@{/provider/containers/{id}/edit(id=${c.id})}"
+                           class="btn btn-sm btn-outline-primary me-1">Edit</a>
+                        <form th:action="@{/provider/containers/{id}/delete(id=${c.id})}"
+                              method="post"
+                              class="d-inline"
+                              onsubmit="return confirm('Delete this container? This cannot be undone.');">
+                            <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+</body>
+</html>
